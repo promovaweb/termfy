@@ -52,6 +52,9 @@ O guia do framework tem um capítulo só sobre isso
 
 ## Forma comum
 
+Ao especificar, implementar ou revisar um binário Termfy, use a sintaxe
+TOML e a extensão `.toml` em todos os arquivos de configuração próprios.
+
 Frontmatter com `name` igual ao nome da pasta e `description` em uma linha
 sem dois-pontos. Seções: leitura prévia, regras, passos, marcos, saída e
 compatibilidade. Caminhos citados apontam para o starter kit, onde a skill é

@@ -28,6 +28,9 @@ marcador `.terceiros`) permanece no idioma original.
 
 ## Regras
 
+- Use a sintaxe TOML e a extensão `.toml` em todo arquivo de configuração
+  próprio do framework, do starter kit e dos binários derivados. Aplique a
+  regra às specs, aos exemplos e à revisão das skills.
 - Uma skill tem `SKILL.md` com frontmatter `name` (igual ao nome da pasta) e
   `description`, mais `references/` com ao menos um arquivo. Seções: leitura
   prévia, regras, passos, marcos e saída.
