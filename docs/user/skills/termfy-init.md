@@ -132,7 +132,7 @@ $ bun run dev -- --version
 mycli 0.1.0
 $ bun run dev -- config path
   Directory         /home/voce/.mycli
-  settings.json     /home/voce/.mycli/settings.json
+  settings.toml     /home/voce/.mycli/settings.toml
   credentials.json  /home/voce/.mycli/credentials.json
   master.key        /home/voce/.mycli/master.key
 ```

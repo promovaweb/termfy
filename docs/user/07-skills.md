@@ -32,6 +32,21 @@ passos, marcos de progresso e o que relatar ao final. As regras repetem o
 contrato do framework (toda opção documentada, segredos fora de argumentos,
 stdout só para dados), para que o agente não dependa de ter lido o guia.
 
+## Uma skill, mais de uma linguagem
+
+O método é o mesmo em qualquer linguagem; os caminhos e as APIs mudam. Por
+isso, o `SKILL.md` traz só o que vale para todo binário Termfy, e o detalhe de
+cada linguagem fica em `references/<stack>/guide.md`. O agente descobre a
+linguagem pelo `termfy.toml`, na raiz do projeto:
+
+```toml
+stack = "bun"
+```
+
+Um projeto criado antes desse arquivo continua funcionando: sem ele, o agente
+reconhece o `package.json` como projeto em Bun e o `go.mod` como projeto em
+Go. Quando uma skill ainda não atende a linguagem do projeto, ela avisa e para.
+
 ## O CLISPEC.md e as specs
 
 Antes de implementar, o agente precisa saber o que construir. O contrato,
@@ -134,8 +149,8 @@ projetos derivados.
 ## Compatibilidade
 
 As skills citam caminhos do starter kit (`src/cli/registry.ts`,
-`template/command/example.ts`). Cada `SKILL.md` declara, na seção
-"Compatibilidade", a faixa do starter kit que cobre. Quando o starter kit muda a estrutura, as skills são atualizadas
+`template/command/example.ts`). A seção "Compatibilidade" do
+guia de cada linguagem declara a faixa do starter kit que ele cobre. Quando o starter kit muda a estrutura, as skills são atualizadas
 na mesma janela e as duas versões sobem juntas.
 
 ## Escrever uma skill nova

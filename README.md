@@ -68,7 +68,7 @@ links dos agentes e a compatibilidade, preservando a identidade, o
 | [`termfy-cli`](skills/termfy-cli/SKILL.md) | comandos, opções, saída texto/JSON, códigos de saída, `--skill` e OpenCLI |
 | [`termfy-tui`](skills/termfy-tui/SKILL.md) | telas, componentes, tema modern unix e testes por frame |
 | [`termfy-mcp`](skills/termfy-mcp/SKILL.md) | tools, resources, prompts, stdio e testes com o Client do SDK |
-| [`termfy-config`](skills/termfy-config/SKILL.md) | settings.json, cofre cifrado, chave mestra e variáveis |
+| [`termfy-config`](skills/termfy-config/SKILL.md) | settings.toml, cofre cifrado, chave mestra e variáveis |
 | [`termfy-test`](skills/termfy-test/SKILL.md) | testes de CLI, MCP, TUI e config |
 | [`termfy-review`](skills/termfy-review/SKILL.md) | auditoria da entrega por gravidade, sem editar |
 | [`termfy-docs`](skills/termfy-docs/SKILL.md) | documentação embutida: cobertura, leitura como agente, `docs:check` |

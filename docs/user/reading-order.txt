@@ -11,6 +11,7 @@ docs/user/13-test-review-release.md
 docs/user/03-cli.md
 docs/user/04-tui.md
 docs/user/05-mcp.md
+docs/user/15-web-mode.md
 docs/user/06-configuration-and-credentials.md
 docs/user/08-publishing.md
 docs/user/14-glossary-and-troubleshooting.md

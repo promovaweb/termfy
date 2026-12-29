@@ -10,7 +10,7 @@ Esquema ilustrativo da disposição, com rótulos traduzidos para leitura:
  │ 1 Overview   2 Settings   3 Credentials   4 Docs   5 About              │
  ╰─────────────────────────────────────────────────────────────────────────╯
  ╭─ Ambiente ──────────────────────────────╮╭─ Estado ───────────────────────────╮
- │ Binário     mycli v<version>            ││ settings.json     • padrões        │
+ │ Binário     mycli v<version>            ││ settings.toml     • padrões        │
  ╰─────────────────────────────────────────╯╰────────────────────────────────────╯
   settings: padrões · cofre: 0    r recarregar   ? ajuda   q sair      ^K commands
 ```
@@ -127,7 +127,7 @@ o terminal crescer. A screen não repete essa mensagem.
 
 `Screen.watch()` devolve os arquivos que a tela lê. Quando outro processo
 muda um deles, o shell recarrega a tela e mostra o toast "Updated from
-disk". Overview, Settings e Credentials observam settings.json,
+disk". Overview, Settings e Credentials observam settings.toml,
 credentials.json e master.key.
 
 Quando a janela do terminal perde o foco, o shell chama `onPause`; ao
@@ -256,4 +256,4 @@ valor recusado por `validate` e capture o frame de um `prompt` com `secret`
 para conferir a ausência do valor.
 
 A skill `termfy-tui` traz o guia de design completo e a documentação do
-OpenTUI em `references/opentui/`.
+OpenTUI em `references/bun/opentui/`.

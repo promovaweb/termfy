@@ -11,6 +11,9 @@
 3. Com argumentos: roda o CLI. `mcp` é um comando como os outros, só que não
    devolve enquanto o transporte stdio estiver aberto.
 
+`serve` segue a mesma regra: é um comando que fica aberto enquanto o servidor
+atende. O [modo web](15-web-mode.md) reaproveita as tools do MCP e o cofre.
+
 Isso mantém um único executável e um único `--help`. Não existe `mycli-tui`
 nem `mycli-mcp`.
 
@@ -57,6 +60,6 @@ comando.
 
 O mesmo conteúdo sai pela tool MCP `skill`, pela resource `mycli://skill`
 e pelo comando `mycli skill [topic]`. Os tópicos são `cli`, `tui`, `mcp`,
-`config`, `exit-codes` e `reference`. Este último devolve apenas a
+`web`, `config`, `exit-codes` e `reference`. Este último devolve apenas a
 referência gerada do registro. O texto completo inclui as páginas importadas
 em `src/skill/index.ts`, não todos os arquivos presentes em `docs/`.

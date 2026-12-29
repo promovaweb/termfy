@@ -25,7 +25,7 @@
 | resource | conteúdo que o agente lê pelo MCP sem efeito, como `mycli://skill` |
 | prompt | roteiro que o servidor MCP oferece para guiar uma conversa |
 | efeito | o que uma tool faz: `read`, `write` ou `network` |
-| setting | preferência em `settings.json`, declarada em `SETTINGS_SCHEMA` |
+| setting | preferência em `settings.toml`, declarada em `SETTINGS_SCHEMA` |
 | tema `terminal` | tema padrão da TUI, que herda as cores do terminal |
 | cofre | `credentials.json`, cifrado com AES-256-GCM |
 | master key | chave do cofre, em `~/.<bin>/master.key` ou em `<BIN>_MASTER_KEY` |

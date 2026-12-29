@@ -1,7 +1,7 @@
 # termfy-config
 
 A skill `termfy-config` mantém o que o seu binário guarda em `~/.<bin>/`:
-as preferências em `settings.json`, os segredos no cofre cifrado
+as preferências em `settings.toml`, os segredos no cofre cifrado
 `credentials.json`, a master key e as variáveis de ambiente que mudam esse
 comportamento. Ela acrescenta keys ao `SETTINGS_SCHEMA` e liga credenciais
 aos commands e às tools que as consomem. No fim, você tem a key visível em
@@ -130,7 +130,7 @@ mycli orders list --json
 ## Regras que a skill segue
 
 - **Preferência em settings, segredo no cofre.** O que dá acesso a um
-  serviço vai para `credentials.json`, porque `settings.json` fica em texto
+  serviço vai para `credentials.json`, porque `settings.toml` fica em texto
   claro.
 - **Key nova no schema.** Com `key`, `type`, `default` e `description`, a key
   ganha conversão, padrão e linha em `config schema`. Fora do schema ela é

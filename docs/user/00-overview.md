@@ -14,7 +14,11 @@ O Termfy resolve isso com um único executável que atende os três:
 | pessoa, script, agente | CLI | `mycli <comando> [opções]`, texto ou `--json` |
 | agente de IA | MCP | `mycli mcp`, servidor Model Context Protocol via stdio |
 
-Os três modos compartilham a configuração e a identidade do binário.
+O starter kit em Bun traz ainda um quarto modo: `mycli serve` abre o binário
+no navegador e conecta o ChatGPT e o claude.ai pela rede. Ele tem capítulo
+próprio em [Modo web](15-web-mode.md).
+
+Os modos compartilham a configuração e a identidade do binário.
 Também usam o mesmo cofre de credenciais e os mesmos códigos de saída.
 Um comando novo aparece no
 `--help`, no `--json`, na descrição OpenCLI e na documentação embutida sem

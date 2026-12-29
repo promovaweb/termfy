@@ -116,7 +116,7 @@ guarda pedidos localmente.
 | --- | --- | --- | --- | --- | --- |
 | `tui` | Open the terminal interface. | `--tab <overview\|about>` | | 8 | |
 | `about` | Show version, executable, runtime and credits. | | `{ bin, title, version, ... }` | | |
-| `config set` | Write a value to settings.json. | | | 3, 6, 7 | |
+| `config set` | Write a value to settings.toml. | | | 3, 6, 7 | |
 | `credentials set` | Save or replace a credential. | `--stdin` | | 4, 7, 130 | |
 | `mcp` | Start the MCP server over stdio. | `--list` | | 9 | |
 

@@ -23,7 +23,7 @@ sem compilar: `"command": "bun", "args": ["run", "src/main.ts", "mcp"]`.
 | tool | `about` | identidade, runtime, plataforma, pasta de dados, créditos |
 | tool | `exit_codes` | tabela de códigos de saída |
 | tool | `skill` | documentação embutida, inteira ou por tópico |
-| tool | `config_list` | chaves de settings.json em vigor e o esquema |
+| tool | `config_list` | chaves de settings.toml em vigor e o esquema |
 | tool | `config_get` | valor de uma chave |
 | tool | `credentials_status` | arquivo, origem da chave mestra, quantidade e nomes |
 | resource | `mycli://about` | identidade em JSON |

@@ -78,7 +78,7 @@ MCP, sem alterar nada.
 | Command | Função | Options | `data` no `--json` | Exit codes | Credenciais |
 | --- | --- | --- | --- | --- | --- |
 | `about` | Show version, executable, runtime, platform and credits. | nenhuma | `{ bin, title, version, ... }` | 0 | nenhuma |
-| `config list\|get\|set\|unset\|path\|schema` | Read and write preferences in `~/.mycli/settings.json`. | `key`, `value` | `{ key, value }` e variações | 2, 3 | nenhuma |
+| `config list\|get\|set\|unset\|path\|schema` | Read and write preferences in `~/.mycli/settings.toml`. | `key`, `value` | `{ key, value }` e variações | 2, 3 | nenhuma |
 
 ### Screens
 

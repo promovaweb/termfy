@@ -2,6 +2,20 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.17.0] - 2026-12-29
+
+### Adicionado
+
+- As skills passam a separar método e linguagem: o `SKILL.md` traz as regras comuns e `references/bun/guide.md` traz caminhos, APIs e comandos do kit em Bun. É a base para o futuro kit em Go, com a mesma biblioteca.
+- O agente lê a linguagem em `termfy.toml` (`stack = "bun"`). Projetos sem o arquivo seguem reconhecidos pelo `package.json`.
+- `skills/termfy/references/stacks.md`, com os comandos e arquivos equivalentes de cada linguagem.
+- Capítulo do modo web no guia: primeiro usuário, aba Access, conexão do ChatGPT e do claude.ai, tokens e causas de 401.
+
+### Alterado
+
+- `skills:validate` impede termos de uma linguagem nas partes comuns e exige o `guide.md`; `skills:check-paths` confere cada linguagem contra o próprio kit.
+- O guia usa `settings.toml` no lugar do antigo `settings.json`.
+
 ## [0.16.2] - 2026-12-29
 
 ### Corrigido

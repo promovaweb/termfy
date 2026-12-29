@@ -165,7 +165,7 @@ No relatório final, a skill informa:
 - o cliente e a versão;
 - o arquivo e o escopo alterados, como `.mcp.json`,
   `~/.codex/config.toml`, `.cursor/mcp.json`, `opencode.json` ou
-  `~/.gemini/settings.json`;
+  `~/.gemini/settings.toml`;
 - o command e os arguments configurados, sem segredos;
 - o resultado de `--version`, `mcp --list`, do Inspector e da primeira
   chamada no cliente.

@@ -34,6 +34,19 @@ marcador `.terceiros`) permanece no idioma original.
 - Uma skill tem `SKILL.md` com frontmatter `name` (igual ao nome da pasta) e
   `description`, mais `references/` com ao menos um arquivo. Seções: leitura
   prévia, regras, passos, marcos e saída.
+- O `SKILL.md` e os arquivos da raiz de `references/` são comuns a toda
+  linguagem: não citam Bun, bunx, OpenTUI, Zod, TypeScript, `package.json`,
+  caminhos `src/`, arquivos `.ts` nem nomes de funções do kit. Caminhos
+  comuns permitidos: `AGENTS.md`, `CLISPEC.md`, `specs/`, `docs/`,
+  `README.md`, `CHANGELOG.md`, `termfy.toml`, `.agents/skills/`,
+  `skills-lock.json` e `docs/opencli.json`.
+- O que é próprio de uma linguagem fica em `references/<stack>/`, com um
+  `guide.md` obrigatório que segue a ordem de seções do `SKILL.md`. As
+  linguagens aceitas são `bun` e `go`. Toda skill com essa pasta traz a
+  seção `## Linguagem do projeto` logo depois da introdução. As skills sem
+  guide apontam para `skills/termfy/references/stacks.md`, a tabela de
+  comandos por linguagem, único arquivo comum que cita comandos de uma
+  linguagem.
 - Texto de instrução em prosa direta, verbos no imperativo, sem travessão
   como pontuação, sem clichês de abertura ou fechamento. Evite as famílias
   léxicas vetadas em `PROHIBITED-TERMOS-ABSOLUTOS.md` do Hub da Promovaweb;
@@ -42,8 +55,9 @@ marcador `.terceiros`) permanece no idioma original.
 - Documentação copiada de terceiros fica em subpasta própria dentro de
   `references/`, com a licença original e um arquivo `.terceiros`. Não a
   edite; substitua pela versão nova quando a fonte mudar.
-- Caminhos citados nas skills apontam para o starter kit. Quando ele mudar a
-  estrutura, atualize a skill e a seção "Compatibilidade" na mesma janela.
+- Caminhos citados nos guides apontam para o starter kit da linguagem.
+  Quando ele mudar a estrutura, atualize o guide e a seção
+  "Compatibilidade" dele na mesma janela.
 - O guia em `docs/user/` explica o método; não repita nele a referência de
   comandos do binário, que vive no starter kit e sai pelo `--skill`.
 - Quando `docs/user/` mudar, avance `ebook/VERSION`, rode `bun run ebook` e

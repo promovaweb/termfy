@@ -2,7 +2,7 @@
 
 A skill `termfy-api` liga o seu binário a um serviço HTTP externo. Ela cria
 um client único em `src/api/<service>.ts`, usado pelo CLI, pela TUI e pelo
-servidor MCP, com a credencial lida do cofre, a URL lida de `settings.json`,
+servidor MCP, com a credencial lida do cofre, a URL lida de `settings.toml`,
 timeout por tentativa e retries limitados. No fim, você tem funções de
 domínio tipadas e um arquivo `tests/api-<service>.test.ts` que testa o
 client contra um servidor local feito com `Bun.serve`.

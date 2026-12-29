@@ -1,6 +1,6 @@
 # Guardar dados
 
-O esqueleto guarda preferências em `settings.json` e segredos no cofre.
+O esqueleto guarda preferências em `settings.toml` e segredos no cofre.
 Um banco SQLite entra quando a spec descreve registros que precisam
 continuar disponíveis entre execuções, como notas criadas pelo CLI.
 Este capítulo mostra esse caminho com a tabela de
@@ -10,7 +10,7 @@ notas que o starter kit traz como stub em `template/db/`.
 
 | Você precisa guardar | Onde fica | Skill |
 | --- | --- | --- |
-| uma preferência (tema, URL, formato) | `settings.json` | [termfy-config](skills/termfy-config.md) |
+| uma preferência (tema, URL, formato) | `settings.toml` | [termfy-config](skills/termfy-config.md) |
 | um token ou senha | `credentials.json`, cifrado | [termfy-config](skills/termfy-config.md) |
 | registros do domínio que crescem com o uso | `~/.<bin>/data.db` | [termfy-database](skills/termfy-database.md) |
 

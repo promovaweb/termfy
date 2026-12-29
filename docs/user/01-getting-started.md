@@ -115,7 +115,7 @@ Commands
 
   tui                 Open the terminal interface (Overview and About). Requires a TTY.
   about               Show version, executable, runtime, platform and credits.
-  config              Read and write preferences in ~/.mycli/settings.json.
+  config              Read and write preferences in ~/.mycli/settings.toml.
   credentials (cred)  Store encrypted secrets (AES-256-GCM) in ~/.mycli/credentials.json.
   mcp                 Start the MCP server (stdio) with tools, resources and prompts for agents.
   skill               Print the embedded documentation, whole or by topic. Same effect as --skill.
@@ -215,7 +215,7 @@ shp_************ef
 ```
 
 A gravação cria a pasta com permissão `0700` e salva a preferência em
-texto no `settings.json`. O token é cifrado com AES-256-GCM em
+texto no `settings.toml`. O token é cifrado com AES-256-GCM em
 `credentials.json`, com a master key gerada em `~/.mycli/master.key`. O
 `get` mostra o valor mascarado: para ver o valor inteiro, você precisa
 usar `--reveal`. O capítulo
@@ -237,8 +237,8 @@ Tools:
   about  Version, executable, runtime, platform and credits of the binary.
   exit_codes  Process exit-code table.
   skill  Embedded documentation, whole or by topic.
-  config_list  Every settings.json key with its effective value.
-  config_get  Value of a settings.json key.
+  config_list  Every settings.toml key with its effective value.
+  config_get  Value of a settings.toml key.
   credentials_status  Saved names and master key source, without values.
   doctor  Diagnose runtime, terminal and configuration health. Returns checks and ok without credential values or file changes.
 

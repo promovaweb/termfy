@@ -19,7 +19,7 @@ sobreviver ao fim do processo:
 - notas ou registros próprios, criados pelo CLI e lidos pela TUI.
 
 Não use para preferências nem para segredos. Preferência é key de
-`settings.json`, declarada pela [termfy-config](termfy-config.md). Token e
+`settings.toml`, declarada pela [termfy-config](termfy-config.md). Token e
 senha vão para o cofre, também pela `termfy-config`. Se a necessidade de
 guardar registros aparecer no meio de outra tarefa, volte à
 [termfy-spec](termfy-spec.md) para registrar a mudança antes de implementar.

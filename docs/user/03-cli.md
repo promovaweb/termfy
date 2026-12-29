@@ -107,7 +107,7 @@ em stderr. Uma exceção gera este envelope:
 `doctor` devolve o diagnóstico em `data` e pode sair com 3 mantendo
 `ok: true` no envelope. Nesse caso, consulte `data.ok`.
 
-`output.format = json` em settings.json torna o JSON padrão. `--json` tem
+`output.format = json` em settings.toml torna o JSON padrão. `--json` tem
 prioridade sobre essa key.
 
 ## Códigos de saída
@@ -117,7 +117,7 @@ prioridade sobre essa key.
 | 0 | `SUCCESS` | operação concluída |
 | 1 | `GENERIC_ERROR` | falha inesperada |
 | 2 | `USAGE` | argumentos ou opções inválidos; binário sem argumentos fora de TTY |
-| 3 | `CONFIG` | settings.json inválido, valor recusado, chave ausente em `config get` |
+| 3 | `CONFIG` | settings.toml inválido, valor recusado, chave ausente em `config get` |
 | 4 | `CREDENTIALS` | cofre ilegível, chave mestra ausente ou credencial não encontrada |
 | 5 | `NETWORK_OR_API` | rede ou resposta de API fora do esperado |
 | 6 | `NOT_FOUND` | recurso inexistente |

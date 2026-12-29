@@ -50,7 +50,8 @@ publicação do binário, mostrando os documentos e o código de cada etapa.
 | [CLI](03-cli.md) | registry, options globais, saída em texto e `--json`, exit codes |
 | [TUI](04-tui.md) | abas, teclas, tema e componentes |
 | [MCP](05-mcp.md) | tools, resources, prompts e regras de segurança |
-| [Configuração e credenciais](06-configuration-and-credentials.md) | `settings.json`, cofre cifrado e master key |
+| [Modo web](15-web-mode.md) | app no navegador, API com token e MCP remoto para ChatGPT e claude.ai |
+| [Configuração e credenciais](06-configuration-and-credentials.md) | `settings.toml`, cofre cifrado e master key |
 | [Publicar](08-publishing.md) | versão, changelog, tag e binários |
 | [Glossário e problemas comuns](14-glossary-and-troubleshooting.md) | termos do framework e soluções para os erros frequentes |
 

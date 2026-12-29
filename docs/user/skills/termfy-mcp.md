@@ -45,7 +45,7 @@ Para uma tool de gravação:
 2. Confere a versão real do SDK e apresenta um plano com interfaces,
    serviços reutilizados, campos, efeitos e verificações.
 3. Copia `template/tool/example.ts` para `src/mcp/tools/<grupo>.ts`,
-   ajusta os imports e escolhe uma receita em `references/examples/`.
+   ajusta os imports e escolhe uma receita em `references/bun/examples/`.
 4. Implementa a tool chamando o serviço compartilhado, sem copiar a lógica
    do command.
 5. Registra a função em `registerAll` (`src/mcp/server.ts`). Depois compara

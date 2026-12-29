@@ -67,7 +67,7 @@ import { getOrder } from "../../api/shop.ts";
 export const showOrderCommand: Command = {
   name: "show",
   description: "Show one shop order.",
-  longDescription: "Reads shop.baseUrl from settings.json and the shop.token credential.",
+  longDescription: "Reads shop.baseUrl from settings.toml and the shop.token credential.",
   arguments: [{ name: "id", description: "Order identifier, as listed by orders list.", required: true }],
   exitCodes: [ExitCode.CONFIG, ExitCode.CREDENTIALS, ExitCode.NETWORK_OR_API],
   examples: [`${manifest.bin} orders show o1`, `${manifest.bin} orders show o1 --json`],

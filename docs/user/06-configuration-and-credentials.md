@@ -4,21 +4,25 @@ Tudo que o binário persiste fica em `~/.mycli/`:
 
 | Arquivo | Conteúdo | Permissão |
 | --- | --- | --- |
-| `settings.json` | preferências em texto claro | 0600 |
+| `settings.toml` | preferências em texto claro | 0600 |
 | `credentials.json` | envelope AES-256-GCM com os segredos | 0600 |
 | `master.key` | chave mestra em hexadecimal, criada na primeira gravação | 0600 |
 
 A pasta é criada com 0700. `MYCLI_HOME` troca a raiz, o que isola testes e CI.
 
-## settings.json
+## settings.toml
+
+O arquivo usa TOML. Um `settings.json` de versão anterior é convertido na
+primeira leitura e vira `settings.json.bak`.
 
 Chaves em notação de ponto, com esquema tipado em `SETTINGS_SCHEMA`
 (`src/config/settings.ts`). O starter kit reconhece `output.format`,
 `output.colors`, `tui.initialTab`, `tui.theme`, `tui.icons`, `tui.motion`,
-`tui.mouse` e `telemetry.enabled`.
+`tui.mouse`, `telemetry.enabled` e as keys `server.*` do
+[modo web](15-web-mode.md).
 
 `tui.initialTab` aceita `overview` (padrão), `settings`, `credentials`,
-`docs` ou `about`.
+`docs`, `about`, `server` ou `access`.
 
 `tui.theme` usa `terminal`. Configurações antigas com `night` ou `day` passam a usar as cores do terminal.
 
@@ -42,7 +46,7 @@ um `enum` com código 3. Chaves fora do esquema são aceitas como texto, para
 dar espaço a extensões; para ganhar tipo, padrão e documentação, a chave
 entra no esquema.
 
-Segredos ficam fora do settings.json: o lugar deles é o cofre.
+Segredos ficam fora do settings.toml: o lugar deles é o cofre.
 
 ## Editar pela TUI
 

@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { checkReferences, skillFiles } from "./check-skills-against-starter-kit.ts";
+import { checkReferences, checkStack, skillFiles, stackFiles } from "./check-skills-against-starter-kit.ts";
 
 const temporaryDirectories: string[] = [];
 
@@ -59,15 +59,56 @@ test("requires real spec files and scripts without temporary exceptions", () => 
   expect(checkReferences(text, "skill.md", complete, { "spec:check": "bun run scripts/check-spec.ts" })).toEqual([]);
 });
 
-test("scans SKILL.md and root reference Markdown without descending into third-party folders", () => {
+test("scans SKILL.md and root reference Markdown without descending into stack or third-party folders", () => {
   const root = fixture([
     "README.md", "sample/SKILL.md", "sample/references/guide.md",
-    "sample/references/opentui/third-party.md", "sample/references/mcp-sdk/third-party.md",
+    "sample/references/bun/guide.md", "sample/references/bun/opentui/third-party.md",
+    "sample/references/bun/mcp-sdk/third-party.md",
     "sample/references/mcp-spec/third-party.md", "sample/references/schema.json",
   ]);
   expect(skillFiles(root)).toEqual([
     join(root, "sample/SKILL.md"), join(root, "sample/references/guide.md"),
   ]);
+});
+
+test("lists references/<stack>/*.md without descending into its subfolders", () => {
+  const root = fixture([
+    "sample/SKILL.md", "sample/references/guide.md", "sample/references/bun/guide.md",
+    "sample/references/bun/testing.md", "sample/references/bun/examples/README.md",
+    "sample/references/go/guide.md",
+  ]);
+  expect(stackFiles(root, "bun")).toEqual([
+    join(root, "sample/references/bun/guide.md"), join(root, "sample/references/bun/testing.md"),
+  ]);
+  expect(stackFiles(root, "go")).toEqual([join(root, "sample/references/go/guide.md")]);
+});
+
+function framework(stack: string, text: string): string {
+  const root = fixture([]);
+  mkdirSync(join(root, "skills/sample/references", stack), { recursive: true });
+  writeFileSync(join(root, "skills/sample/references", stack, "guide.md"), text);
+  return root;
+}
+
+test("checks stack files against the kit of their stack", () => {
+  const root = framework("bun", "`src/main.ts` and bun run dev\n");
+  const passing = fixture(["src/main.ts"]);
+  writeFileSync(join(passing, "package.json"), JSON.stringify({ scripts: { dev: "bun run src/main.ts" } }));
+  expect(checkStack(root, "bun", passing)).toEqual({ stack: "bun", files: 1, failures: [] });
+  const failing = fixture([]);
+  writeFileSync(join(failing, "package.json"), JSON.stringify({ scripts: {} }));
+  expect(checkStack(root, "bun", failing).failures).toEqual([
+    "skills/sample/references/bun/guide.md:1: missing path src/main.ts",
+    "skills/sample/references/bun/guide.md:1: missing package script dev",
+  ]);
+});
+
+test("skips a stack whose kit folder does not exist yet", () => {
+  const root = framework("go", "`src/missing.go`\n");
+  const result = checkStack(root, "go", join(root, "missing-kit"));
+  expect(result.failures).toEqual([]);
+  expect(result.skipped).toContain("not found");
+  expect(checkStack(root, "bun", join(root, "missing-kit"))).toEqual({ stack: "bun", files: 0, failures: [] });
 });
 
 test("does not treat URLs or relative imports as root paths", () => {
