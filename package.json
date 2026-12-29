@@ -1,7 +1,7 @@
 {
   "name": "termfy",
-  "version": "0.18.0",
-  "description": "Framework de skills da Promovaweb para construir binários de terminal em Bun com TUI, CLI, servidor MCP e modo web no mesmo executável.",
+  "version": "0.19.0",
+  "description": "Framework de skills da Promovaweb para construir binários de terminal em Bun ou em Go com TUI, CLI, servidor MCP e modo web no mesmo executável.",
   "type": "module",
   "private": true,
   "license": "AGPL-3.0-only",

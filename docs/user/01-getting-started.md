@@ -364,5 +364,4 @@ a `termfy-init` lê `stack = "go"` em `termfy.toml` e usa os comandos de Go.
 | gerar o executável | `bun run build` | `make build` |
 
 No kit em Go, nome, título e versão ficam em `termfy.toml`, no lugar do
-`package.json`. O `--help` não lista `serve` nem `server`, porque a versão
-0.1.0 não tem modo web.
+`package.json`.

@@ -3,7 +3,8 @@
 `mycli serve` abre o mesmo binário no navegador. O processo atende três
 públicos na mesma porta: você, pelo app web; seus scripts, pela API HTTP; e
 o ChatGPT ou o claude.ai, pelo MCP remoto. Este modo existe no starter kit em
-Bun a partir da versão 1.0.0. No kit em Go ele chega na versão 0.2.0.
+Bun a partir da versão 1.0.0 e no kit em Go a partir da 0.2.0, com as mesmas
+telas, endereços e comandos.
 
 A CLI, a TUI e o MCP por stdio continuam sem login, porque rodam na sua conta
 do sistema. A autenticação vale só para o que chega pela rede.

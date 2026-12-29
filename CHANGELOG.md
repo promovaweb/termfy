@@ -2,6 +2,29 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.19.0] - 2026-12-29
+
+### Adicionado
+
+- Guia da `termfy-web` para projetos em Go, com páginas, rotas da API, testes e o painel embutido. Vale a partir da versão 0.2.0 do `promovaweb/termfy-starter-kit-go`.
+- `stacks.md` traz o modo web e o registro de páginas do kit em Go.
+
+### Alterado
+
+- O guia mostra os quatro modos nos dois kits e a página da `termfy-web` traz os arquivos de cada linguagem.
+- A `termfy-web` pede uma coluna base em toda grade, para o conteúdo não ser cortado no celular.
+- `termfy-spec`, `termfy-test`, `termfy-docs` e `termfy-review` cobrem o modo web: tag `#termfy-web`, testes da API e do navegador, `docs/web.md` e páginas na conferência.
+- Kit em Go recomendado: 0.2.1 ou mais novo.
+
+### Corrigido
+
+Falhas encontradas ao construir um binário em Go só com as skills:
+
+- `termfy-mcp`: como declarar as `annotations` de uma tool que grava em Go.
+- `termfy-cli`: assinatura de `cli.ReadSecret` em Go.
+- `termfy-init`: conferência do modo web e do `web-check` em Go.
+- `termfy-database`: passos de migrations e parâmetros de SQL valem para as duas linguagens.
+
 ## [0.18.0] - 2026-12-29
 
 ### Adicionado

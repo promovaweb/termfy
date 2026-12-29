@@ -51,14 +51,13 @@ skills. O que muda é a linguagem do projeto e o que já vem pronto.
 
 | Se você | Comece pelo kit |
 | --- | --- |
-| precisa de app no navegador, API HTTP ou conexão com o ChatGPT e o claude.ai | Bun |
 | já trabalha com TypeScript ou quer usar pacotes do npm | Bun |
 | já trabalha com Go ou quer usar bibliotecas de Go | Go |
 | quer um executável menor, sem runtime embutido | Go |
 
-O modo web existe hoje só no kit em Bun. No kit em Go ele está previsto para a
-versão 0.2.0. A linguagem fica registrada em `termfy.toml`, e as skills leem
-esse arquivo para usar os caminhos e os comandos certos.
+Os dois kits têm os quatro modos: CLI, TUI, MCP e web. A linguagem fica
+registrada em `termfy.toml`, e as skills leem esse arquivo para usar os
+caminhos e os comandos certos.
 
 Os exemplos deste guia usam o kit em Bun. Num projeto em Go, o agente troca os
 comandos pelos equivalentes, como `make validate` no lugar de

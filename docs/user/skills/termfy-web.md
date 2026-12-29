@@ -37,8 +37,7 @@ Para revisar:
    qual permissão.
 2. Usa a tool existente. Só cria rota nova quando a tool não atende, como no
    envio de arquivo ou na entrada de um segredo.
-3. Escreve a página em `src/web/pages/`, registra a rota em
-   `src/web/app/app.tsx` e o item do menu em `src/web/app/shell.tsx`.
+3. Escreve a página num arquivo próprio, registra a rota e o item do menu.
 4. Trata os cinco estados: carregando, vazio, erro, pronto e enviando.
 5. Testa por HTTP o acesso sem login, a permissão insuficiente, a entrada
    inválida e o sucesso.
@@ -61,13 +60,17 @@ Para revisar:
 
 ## O que ela entrega
 
-| Arquivo | Mudança |
-| --- | --- |
-| `src/web/pages/<pagina>.tsx` | página nova ou alterada |
-| `src/web/app/app.tsx` e `src/web/app/shell.tsx` | rota e item do menu |
-| `src/server/api.ts` e `src/server/openapi.ts` | quando a página precisa de rota nova |
-| `tests/` | testes por HTTP |
-| `docs/web.md` | descrição da página |
+| Mudança | Kit em Bun | Kit em Go |
+| --- | --- | --- |
+| página nova ou alterada | `src/web/pages/<pagina>.tsx` | `web/pages/<pagina>.tsx` |
+| rota e item do menu | `src/web/app/app.tsx` e `shell.tsx` | `web/app/app.tsx` e `shell.tsx` |
+| rota da API, quando a página precisa | `src/server/api.ts` e `openapi.ts` | `internal/server/api.go` e `openapi.go` |
+| testes por HTTP | `tests/` | `internal/server/` |
+| descrição da página | `docs/web.md` | `docs/web.md` |
+
+No kit em Go, o painel pronto vai versionado em `internal/web/dist/`. A skill
+roda `make web` para regravá-lo, o que pede o Bun só na máquina de quem altera
+as páginas.
 
 O relato traz o endereço, as permissões, os estados cobertos e as capturas nas
 três larguras.

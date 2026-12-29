@@ -45,7 +45,7 @@ da linguagem que você escolher, Bun ou Go. As skills são as mesmas nos dois.
 | --- | --- |
 | [`promovaweb/termfy`](https://github.com/promovaweb/termfy) (este) | skills `termfy-*`, referências (OpenTUI, OpenCLI, MCP), guia em `docs/user/` e ebook |
 | [`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun) | esqueleto em Bun, template do GitHub, com as skills instaladas via `npx skills` |
-| [`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go) | esqueleto em Go, template do GitHub, com TUI, CLI e MCP via stdio; o modo web chega na 0.2.0 |
+| [`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go) | esqueleto em Go, template do GitHub, com TUI, CLI, MCP via stdio e modo web |
 
 ## Começar um binário
 
