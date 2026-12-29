@@ -33,12 +33,12 @@ Este repositório guarda o método. O código do binário vive no starter kit.
 | Repositório | Conteúdo |
 | --- | --- |
 | [`promovaweb/termfy`](https://github.com/promovaweb/termfy) (este) | skills `termfy-*`, referências (OpenTUI, OpenCLI, MCP), guia em `docs/user/` e ebook |
-| [`promovaweb/termfy-starter-kit`](https://github.com/promovaweb/termfy-starter-kit) | esqueleto em Bun, template do GitHub, com as skills instaladas via `npx skills` |
+| [`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun) | esqueleto em Bun, template do GitHub, com as skills instaladas via `npx skills` |
 
 ## Começar um binário
 
 Crie o repositório com **Use this template** em
-`promovaweb/termfy-starter-kit` e abra o clone no agente. Peça:
+`promovaweb/termfy-starter-kit-bun` e abra o clone no agente. Peça:
 
 > Use termfy-init para fazer o setup deste projeto. O executável será
 > mycli e servirá para consultar e atualizar pedidos da loja.
@@ -96,20 +96,20 @@ Requer Pandoc, WeasyPrint, ImageMagick, xmllint, poppler-utils e unzip.
 
 ```bash
 bun run validate    # skills:validate + skills:check-paths + ebook:verify
-bun run skills:check-paths ../termfy-starter-kit
+bun run skills:check-paths ../termfy-starter-kit-bun
 ```
 
 A checagem de compatibilidade lê os caminhos e os scripts citados em
 `skills/*/SKILL.md` e em `skills/*/references/*.md`, apenas no nível raiz
-de `references/`. Sem argumento, usa `../termfy-starter-kit`. Caminhos com
+de `references/`. Sem argumento, usa `../termfy-starter-kit-bun`. Caminhos com
 `<name>` e globs precisam corresponder a ao menos um caminho existente.
 Comandos como `bun run src/main.ts` são conferidos como arquivos.
 
 O job `compatibilidade` do CI usa o secret `STARTER_KIT_TOKEN` para ler o
-repositório `promovaweb/termfy-starter-kit`. Os checkouts
+repositório `promovaweb/termfy-starter-kit-bun`. Os checkouts
 ficam em pastas irmãs dentro do workspace, conforme o suporte a
 [múltiplos repositórios do actions/checkout](https://github.com/actions/checkout#checkout-multiple-repos-side-by-side).
-A partir da pasta `termfy`, o comando usa `../termfy-starter-kit`.
+A partir da pasta `termfy`, o comando usa `../termfy-starter-kit-bun`.
 
 A checagem não usa exceções para a spec: os caminhos e scripts já existem
 no starter kit. Ela confere existência, não assinaturas de funções,

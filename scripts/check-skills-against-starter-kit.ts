@@ -61,7 +61,7 @@ export function checkReferences(
 
 function main(): void {
   const frameworkRoot = resolve(dirname(import.meta.path), "..");
-  const starterRoot = resolve(process.argv[2] ?? join(frameworkRoot, "../termfy-starter-kit"));
+  const starterRoot = resolve(process.argv[2] ?? join(frameworkRoot, "../termfy-starter-kit-bun"));
   try {
     if (process.argv.length > 3) throw new Error("Usage: bun run skills:check-paths [starter-kit-path]");
     const packagePath = join(starterRoot, "package.json");

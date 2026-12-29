@@ -6,7 +6,7 @@ no mesmo executável, as referências que elas usam e o guia do método em
 `docs/user/`, publicado em PDF e EPUB em `ebook/`.
 
 O código do binário não vive aqui. Ele vive no starter kit
-[`promovaweb/termfy-starter-kit`](https://github.com/promovaweb/termfy-starter-kit),
+[`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun),
 template do GitHub que já traz estas skills instaladas em `.agents/skills/`.
 
 ## Idioma

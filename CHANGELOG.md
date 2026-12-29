@@ -2,6 +2,12 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.16.1] - 2026-12-29
+
+### Alterado
+
+- O template em Bun passa a se chamar `promovaweb/termfy-starter-kit-bun`. O guia, o ebook, o README, o CI e a conferência de caminhos usam o novo nome. Links e clones com o nome antigo seguem redirecionados pelo GitHub.
+
 ## [0.16.0] - 2026-11-25
 
 ### Alterado

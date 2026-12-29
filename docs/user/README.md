@@ -71,5 +71,5 @@ do que ela produz, os contratos que segue e para onde o fluxo vai depois.
 
 - [`promovaweb/termfy`](https://github.com/promovaweb/termfy): framework,
   skills e este guia.
-- [`promovaweb/termfy-starter-kit`](https://github.com/promovaweb/termfy-starter-kit):
+- [`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun):
   esqueleto do binário, template do GitHub.

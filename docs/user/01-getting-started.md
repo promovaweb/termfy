@@ -11,7 +11,7 @@ com a identidade certa, porque todo o resto parte dele.
 - Bun 1.4.4 ou superior. Para instalar:
   `curl -fsSL https://bun.sh/install | bash`.
 - Git e acesso de leitura aos repositórios `promovaweb/termfy` e
-  `promovaweb/termfy-starter-kit`.
+  `promovaweb/termfy-starter-kit-bun`.
 - Um terminal com cores de 24 bits para a TUI. A CLI e o MCP funcionam em
   qualquer terminal ou pipe.
 - Um agente de código (Claude Code, Codex ou OpenCode, por exemplo) que
@@ -19,7 +19,7 @@ com a identidade certa, porque todo o resto parte dele.
 
 ## 1. Crie o repositório pelo template
 
-No GitHub, abra `promovaweb/termfy-starter-kit` e clique em
+No GitHub, abra `promovaweb/termfy-starter-kit-bun` e clique em
 **Use this template**. Dê ao repositório novo o nome `mycli` e clone-o:
 
 ```bash

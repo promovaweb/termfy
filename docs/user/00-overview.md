@@ -23,7 +23,7 @@ duplicar texto.
 ## As peças
 
 **Starter kit.** O repositório
-[`promovaweb/termfy-starter-kit`](https://github.com/promovaweb/termfy-starter-kit)
+[`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun)
 é um template do GitHub com o esqueleto pronto: `src/` com as camadas `app`,
 `cli`, `config`, `mcp`, `tui` e `skill`; `docs/` embutida no binário; stubs em
 `template/`; testes; workflows de CI e release. Ele já vem com as skills do
