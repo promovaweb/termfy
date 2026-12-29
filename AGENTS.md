@@ -1,8 +1,8 @@
 # Instruções para agentes
 
 Este repositório é o framework Termfy: as skills que ensinam um agente a
-criar e evoluir binários de terminal em Bun com TUI, CLI e servidor MCP stdio
-no mesmo executável, as referências que elas usam e o guia do método em
+criar e evoluir binários de terminal em Bun ou em Go com TUI, CLI, servidor MCP stdio
+e modo web no mesmo executável, as referências que elas usam e o guia do método em
 `docs/user/`, publicado em PDF e EPUB em `ebook/`.
 
 O código do binário não vive aqui. Ele vive no starter kit

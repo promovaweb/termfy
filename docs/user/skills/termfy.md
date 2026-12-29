@@ -6,7 +6,7 @@ especificação até a publicação. Cada evolução passa pela implementação,
 pelos testes e pela revisão, com a documentação atualizada ao fechar a
 spec. Para realizar esse trabalho, ela escolhe a ordem,
 chama as outras skills e para em dois checkpoints para você aprovar. No
-fim, você tem um binário com specs fechadas, os três modos conferidos e um
+fim, você tem um binário com specs fechadas, os quatro modos conferidos e um
 resumo de como instalar e rodar.
 
 ## Quando usar
@@ -157,7 +157,7 @@ No fim, a skill relata:
 - as specs fechadas e as abertas;
 - os testes executados;
 - as pendências registradas em `## Notes`;
-- os comandos para você experimentar os três modos.
+- os comandos para você experimentar os quatro modos.
 
 Os arquivos que mudam são os das skills chamadas: `package.json`,
 `CLISPEC.md`, `specs/`, código em `src/`, testes, `docs/` e

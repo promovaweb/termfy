@@ -7,7 +7,7 @@ grave. Este capítulo mostra as três skills que cuidam disso:
 [termfy-review](skills/termfy-review.md) e
 [termfy-release](skills/termfy-release.md).
 
-## 1. Testes nos três modos
+## 1. Testes nos quatro modos
 
 Peça:
 
@@ -22,6 +22,7 @@ no modo certo. O starter kit já traz um exemplo de cada padrão em
 | CLI | o binário num subprocesso, com pasta de dados temporária | `tests/cli.test.ts` |
 | MCP | uma conversa real pelo stdio, com o `Client` do SDK | `tests/mcp.test.ts` |
 | TUI | a interface no renderer de teste do OpenTUI, conferida pelo frame | `tests/tui.test.ts` |
+| web | rotas, permissões e login por HTTP, com um servidor em porta livre | `tests/server.test.ts` |
 | config | settings e cofre numa pasta temporária | `tests/config.test.ts` |
 
 ### CLI num subprocesso

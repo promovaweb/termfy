@@ -1,7 +1,7 @@
 # termfy-test
 
 A `termfy-test` escreve e mantém os testes Bun do binário a partir dos
-itens de `## Tests` da spec aberta. Ela cobre os três modos (CLI em
+itens de `## Tests` da spec aberta. Ela cobre os modos do binário (CLI em
 subprocesso, MCP por stdio com o SDK real, TUI por frame) e a configuração.
 No fim, você tem cada item de aceite ligado a pelo menos um teste verde,
 `bun run typecheck` e `bun test` passando e os itens cobertos marcados com

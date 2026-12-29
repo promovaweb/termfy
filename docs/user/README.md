@@ -1,11 +1,12 @@
 # Termfy
 
 Este guia ensina você a construir uma ferramenta de terminal com o Termfy,
-o framework da Promovaweb para binários em Bun. Cada binário é um único
-executável com três modos: você navega pela TUI usando o teclado, executa
-comandos pela CLI e conecta agentes de IA pelo servidor MCP. A CLI também
+o framework da Promovaweb para binários em Bun ou em Go. Cada binário é um único
+executável com quatro modos: você navega pela TUI usando o teclado, executa
+comandos pela CLI, conecta agentes de IA pelo servidor MCP e abre o binário no
+navegador pelo modo web. A CLI também
 atende scripts e agentes com saída estruturada. Você descreve ao agente o
-que precisa construir e as 18 skills do Termfy conduzem cada etapa, da
+que precisa construir e as 19 skills do Termfy conduzem cada etapa, da
 entrevista inicial à release.
 
 Os exemplos do guia usam o `mycli`, um binário que consulta os pedidos de
@@ -26,8 +27,8 @@ orientam o agente.
 | Capítulo | Pergunta que responde |
 | --- | --- |
 | [Visão geral](00-overview.md) | De que peças o Termfy é feito? |
-| [Começar](01-getting-started.md) | Como criar um binário e ver os três modos funcionando? |
-| [Três modos](02-three-modes.md) | Como um só executável decide entre TUI, CLI e MCP? |
+| [Começar](01-getting-started.md) | Como criar um binário e ver os quatro modos funcionando? |
+| [Quatro modos](02-three-modes.md) | Como um só executável decide entre TUI, CLI, MCP e web? |
 | [Skills](07-skills.md) | Como as skills orientam um agente e como são atualizadas? |
 | [Sequência das skills](09-workflow.md) | Qual é a ordem das skills e o que cada uma entrega à seguinte? |
 
@@ -41,7 +42,7 @@ publicação do binário, mostrando os documentos e o código de cada etapa.
 | [Descrever e especificar](10-describe-and-specify.md) | a entrevista do `CLISPEC.md`, a spec de uma evolução e o ciclo dos status |
 | [Integrar uma API](11-integrate-an-api.md) | importar a API da uazapi, guardar o token, escrever o client e passar a instância por parâmetro |
 | [Guardar dados](12-store-data.md) | quando pedir um banco SQLite, migrations embutidas e repositórios |
-| [Testar, revisar e publicar](13-test-review-release.md) | testes nos três modos, revisão por gravidade, release e conexão do agente |
+| [Testar, revisar e publicar](13-test-review-release.md) | testes nos quatro modos, revisão por gravidade, release e conexão do agente |
 
 ### Parte 3. Referência
 
@@ -73,4 +74,6 @@ do que ela produz, os contratos que segue e para onde o fluxo vai depois.
 - [`promovaweb/termfy`](https://github.com/promovaweb/termfy): framework,
   skills e este guia.
 - [`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun):
-  esqueleto do binário, template do GitHub.
+  esqueleto em Bun, template do GitHub, com os quatro modos.
+- [`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go):
+  esqueleto em Go, template do GitHub, com TUI, CLI e MCP via stdio.

@@ -118,3 +118,25 @@ test("does not treat URLs or relative imports as root paths", () => {
     "skill.md", root, {},
   )).toEqual([]);
 });
+
+test("checks Makefile targets, internal/ paths and go run ./tools/ commands", () => {
+  const root = fixture(["internal/app/manifest.go", "tools/init/main.go"]);
+  writeFileSync(join(root, "Makefile"), ".PHONY: validate opencli\nvalidate:\n\tgo test ./...\nopencli:\n\tgo run . --opencli\n");
+  const okText = [
+    "`internal/app/manifest.go` and `tools/init/main.go`",
+    "make validate && make opencli",
+    "go run ./tools/init --name mycli",
+  ].join("\n");
+  expect(checkReferences(okText, "go-guide.md", root, {})).toEqual([]);
+
+  const badText = [
+    "`internal/missing.go`",
+    "make nonexistent",
+    "go run ./tools/missing",
+  ].join("\n");
+  expect(checkReferences(badText, "go-guide.md", root, {})).toEqual([
+    "go-guide.md:1: missing path internal/missing.go",
+    "go-guide.md:2: missing Makefile target nonexistent",
+    "go-guide.md:3: missing Go tool tools/missing",
+  ]);
+});

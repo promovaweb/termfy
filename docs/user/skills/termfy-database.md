@@ -38,7 +38,7 @@ Para evoluir uma tabela que já saiu em release:
 > Use a skill termfy-database para acrescentar a coluna `pinned` à tabela
 > `notes`, conforme a spec 0004, sem editar a migration já publicada.
 
-Para levar o repositório aos três modos:
+Para levar o repositório aos quatro modos:
 
 > Use a skill termfy-database para ligar o repositório de notas ao command
 > `notes list`, a uma tool MCP e a uma screen da TUI.
@@ -180,7 +180,7 @@ do `CLISPEC.md` quando a spec fecha:
 - **`bun:sqlite`, sem ORM.** O driver incluído no Bun entra no executável,
   dispensando uma dependência adicional no `package.json`.
 - **SQL só no repositório.** Commands, tools e screens chamam as mesmas
-  funções. Os três modos leem e gravam do mesmo jeito.
+  funções. Os quatro modos leem e gravam do mesmo jeito.
 - **Segredo fica no cofre.** Token lido por `getCredential()` não vai para
   tabela, porque `data.db` não é cifrado.
 - **Erros viram `AppError`.** CONFIG (3) para banco ilegível ou schema

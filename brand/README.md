@@ -1,9 +1,9 @@
 # Marca Termfy
 
 O Termfy é o framework de skills da Promovaweb para construir binários de
-terminal em Bun com três modos no mesmo executável: TUI para pessoas, CLI
-com saída em texto ou `--json` para scripts e agentes, e servidor MCP via
-stdio para agentes de IA. Sua identidade combina o petróleo e o turquesa da
+terminal em Bun com quatro modos no mesmo executável: TUI para pessoas, CLI
+com saída em texto ou `--json` para scripts e agentes, servidor MCP via
+stdio para agentes de IA e modo web para o navegador e a rede. Sua identidade combina o petróleo e o turquesa da
 Promovaweb com lima, cor que identifica a opção selecionada no menu.
 
 ## Conceito visual

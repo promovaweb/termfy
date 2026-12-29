@@ -3,7 +3,7 @@
 A skill `termfy-init` prepara um repositório criado a partir do starter kit
 e mantém as skills do framework instaladas. No modo de setup, ela aplica a
 identidade do seu binário, instala as dependências, confere as skills e os
-três modos e roda a validação completa. No modo de manutenção, ela instala,
+quatro modos e roda a validação completa. No modo de manutenção, ela instala,
 atualiza ou repara as skills sem mexer no produto. No fim, você tem um
 projeto com o nome certo em `package.json`, as skills conferidas e o
 caminho aberto para a [termfy-clispec](termfy-clispec.md).
@@ -63,7 +63,7 @@ No modo de setup:
    compatibilidade.
 6. Roda `bun run opencli` para regenerar `docs/opencli.json` com a nova
    identidade.
-7. Confere os três modos com `bun run dev -- --version`,
+7. Confere os modos com `bun run dev -- --version`,
    `bun run dev -- about --json` e `bun run dev -- mcp --list`. Sem
    terminal interativo, usa o teste `tests/tui.test.ts` para a TUI.
 8. Roda `bun run validate`.

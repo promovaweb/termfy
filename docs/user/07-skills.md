@@ -4,7 +4,7 @@ Skills são pastas com um `SKILL.md` (instruções para o agente) e uma pasta
 `references/` (material de apoio). Um agente de IA que trabalha no projeto
 lê o `AGENTS.md`, escolhe a skill compatível com a tarefa e segue os passos.
 
-## As dezoito skills
+## As dezenove skills
 
 | Skill | Quando o agente usa |
 | --- | --- |
@@ -23,6 +23,7 @@ lê o `AGENTS.md`, escolhe a skill compatível com a tarefa e segue os passos.
 | `termfy-init` | fazer o setup de um binário ou manter as skills de um projeto existente |
 | `termfy-cli` | criar ou alterar comandos, opções, saída, códigos de saída e OpenCLI |
 | `termfy-tui` | criar ou alterar telas, componentes, tema e teclas |
+| `termfy-web` | criar ou revisar páginas do modo web com os dados das tools |
 | `termfy-mcp` | criar ou alterar tools, resources e prompts; testar com o Inspector |
 | `termfy-config` | declarar chaves de configuração, consumir credenciais, revisar o cofre |
 | `termfy-docs` | melhorar a documentação embutida, passar no `docs:check` e reler o `--skill` como um agente |

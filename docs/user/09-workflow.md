@@ -1,6 +1,6 @@
 # Sequência de uso das skills
 
-As dezoito skills cobrem o ciclo de um binário, da sua descrição inicial à
+As dezenove skills cobrem o ciclo de um binário, da sua descrição inicial à
 release. Cada etapa produz os arquivos que a seguinte consulta para continuar.
 
 O trabalho gira em torno de dois documentos. O `CLISPEC.md`, único por
@@ -104,7 +104,9 @@ Ordem para um recurso novo:
    `recurso list|show|create|update|delete` de uma vez, com tools e screen.
 5. `termfy-mcp` espelha o que faltou em tools, reutilizando as funções.
 6. `termfy-tui` dá uma aba ao recurso, com `listPanel` quando for lista.
-7. `termfy-test` escreve os testes de aceite da spec nos três modos antes
+7. `termfy-web` cria a página própria, quando você quiser uma além do
+   formulário da tela Tools.
+8. `termfy-test` escreve os testes de aceite da spec nos quatro modos antes
    de marcar o item.
 
 Cada skill lê a spec aberta antes de mexer no código, segue o Behavior e o

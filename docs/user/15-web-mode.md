@@ -3,7 +3,7 @@
 `mycli serve` abre o mesmo binário no navegador. O processo atende três
 públicos na mesma porta: você, pelo app web; seus scripts, pela API HTTP; e
 o ChatGPT ou o claude.ai, pelo MCP remoto. Este modo existe no starter kit em
-Bun a partir da versão 1.0.0.
+Bun a partir da versão 1.0.0. No kit em Go ele chega na versão 0.2.0.
 
 A CLI, a TUI e o MCP por stdio continuam sem login, porque rodam na sua conta
 do sistema. A autenticação vale só para o que chega pela rede.
@@ -32,6 +32,21 @@ mycli server user set admin --generate
 Guarde a senha nesse momento: ela não aparece de novo. O cofre recebe só o
 hash, em uma entrada reservada que `credentials list` não mostra.
 
+## Testar a API no navegador
+
+A página **API console**, em `/console`, lista todas as rotas e tools do seu
+binário. Escolha uma, preencha os parâmetros e envie: a resposta aparece com
+status, tempo, cabeçalhos e corpo. Você pode usar a sessão aberta ou colar um
+token de API, e copiar o `curl` equivalente, que sai sem o token. Uma rota ou
+tool nova entra na lista sozinha, porque a página lê o OpenAPI do servidor.
+
+## Criar as suas páginas
+
+O app web é seu: mude o que existe e crie as páginas que quiser. Uma tool
+registrada já tem formulário na tela **Tools**. Quando a consulta pedir uma
+tabela, um gráfico ou um passo a passo, peça uma página própria à skill
+[termfy-web](skills/termfy-web.md).
+
 ## Gerenciar o acesso pela TUI
 
 A aba **Access** reúne usuários, tokens de API e conexões OAuth. Nela você
@@ -52,6 +67,11 @@ mycli config set server.public_url https://<sua-maquina>.ts.net
 mycli config set server.trust_proxy true
 mycli serve
 ```
+
+O endereço público também pode ser informado no app web, em **Settings**, no
+cartão **Public address**. Ali a troca vale na hora, sem reiniciar o servidor.
+Quando o `serve` recebe `--public-url`, o valor da linha de comando prevalece e o
+cartão fica só para leitura.
 
 Em outro terminal, confira a conexão antes de abrir o cliente:
 

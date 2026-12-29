@@ -69,6 +69,14 @@ jobs:
           path: termfy-starter-kit-bun
           persist-credentials: false
 
+      - name: Obter starter kit em Go
+        if: steps.acesso.outputs.disponivel == 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: promovaweb/termfy-starter-kit-go
+          path: termfy-starter-kit-go
+          persist-credentials: false
+
       - name: Configurar Bun
         if: steps.acesso.outputs.disponivel == 'true'
         uses: oven-sh/setup-bun@v2

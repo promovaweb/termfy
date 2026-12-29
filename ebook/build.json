@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "version": "0.17.0",
-  "edition": "v0.17.0",
-  "generated_at": "2026-12-29T17:24:13Z",
-  "source_sha256": "2fda34fac5549f23f4b326d4f7392b3aa1454797411310f9ea4ae64c9111d770",
+  "version": "0.18.0",
+  "edition": "v0.18.0",
+  "generated_at": "2026-12-29T18:59:37Z",
+  "source_sha256": "a55808c19e67bb15bf70662695c12c9d27dfaabb127e7f9203c983e4584d500b",
   "sources": [
     ".ebook/assets/logo.png",
     ".ebook/build-ebook.mjs",
@@ -46,17 +46,18 @@
     "docs/user/skills/termfy-spec.md",
     "docs/user/skills/termfy-test.md",
     "docs/user/skills/termfy-tui.md",
+    "docs/user/skills/termfy-web.md",
     "docs/user/skills/termfy.md",
     "ebook/VERSION"
   ],
   "artifacts": {
     "pdf": {
-      "file": "Termfy-Guia-do-Framework-v0.17.0.pdf",
-      "sha256": "37e6ec7991eac9d2762c8459d02028dc225655eac624ccfad14b46f2fc2cb35c"
+      "file": "Termfy-Guia-do-Framework-v0.18.0.pdf",
+      "sha256": "5b67b12849d696de43300182aadb863b663cff7d4c678fc6a08b6b572de86f61"
     },
     "epub": {
-      "file": "Termfy-Guia-do-Framework-v0.17.0.epub",
-      "sha256": "c655ad030b72529020312425058eced39a5a6fe2f2c3dc59e9ba21e70a2736d3"
+      "file": "Termfy-Guia-do-Framework-v0.18.0.epub",
+      "sha256": "85e2d8a8a053913525d949f93ad404237862caa913fc1b6aef66bec3d3f1da1c"
     }
   }
 }

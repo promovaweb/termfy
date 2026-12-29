@@ -1,6 +1,6 @@
 # Skills do Termfy
 
-Dezoito skills cobrem o ciclo de um binário derivado do starter kit, da
+Dezenove skills cobrem o ciclo de um binário derivado do starter kit, da
 frase da pessoa à release. Cada pasta tem `SKILL.md` (instruções) e
 `references/` (material de apoio). O `SKILL.md` e as referências da raiz de
 `references/` valem para toda linguagem; o que é próprio de uma linguagem
@@ -23,10 +23,11 @@ TypeScript SDK e especificação MCP) fica em pastas marcadas com
 | [`termfy-api`](termfy-api/SKILL.md) | integrar um serviço externo | cria o client HTTP com timeout, retries limitados, token do cofre e base URL tipada; testa contra um servidor HTTP local |
 | [`termfy-database`](termfy-database/SKILL.md) | guardar dados entre execuções, só quando a pessoa pede | SQLite em `~/.<bin>/data.db` com o driver da linguagem, migrations embutidas no binário, repositórios usados por CLI, MCP e TUI e testes com banco em memória |
 | [`termfy-cli`](termfy-cli/SKILL.md) | criar e alterar commands | copia o stub, preenche o registry, implementa `run`, registra, testa em subprocesso, regenera o OpenCLI e marca as tarefas da spec aberta |
-| [`termfy-command-set`](termfy-command-set/SKILL.md) | gerar uma família `recurso verbo` de uma vez | commands, tools MCP espelhadas e screen de lista e detalhe a partir da entrada da spec, com funções compartilhadas e testes nos três modos |
+| [`termfy-command-set`](termfy-command-set/SKILL.md) | gerar uma família `recurso verbo` de uma vez | commands, tools MCP espelhadas e screen de lista e detalhe a partir da entrada da spec, com funções compartilhadas e testes nos quatro modos |
 | [`termfy-mcp`](termfy-mcp/SKILL.md) | expor tools, resources e prompts | usa receitas tipadas, schemas de entrada e saída, paginação, cancelamento e tratamento de erros; confere catálogo e testa com o `Client` em memória e por stdio |
 | [`termfy-tui`](termfy-tui/SKILL.md) | criar e alterar screens | escolhe um dos cinco padrões de tela, monta com `table`, `stateView`, `panel` e diálogos, compõe para `wide`, `medium` e `compact`, registra a aba e testa por frame em 60×16, 80×24 e 120×32 |
-| [`termfy-test`](termfy-test/SKILL.md) | cobrir os três modos com testes | padrões copiáveis para CLI em subprocesso, MCP com o client do SDK, TUI no renderer de teste e config em pasta temporária |
+| [`termfy-web`](termfy-web/SKILL.md) | criar e revisar páginas do modo web | busca os dados nas mesmas tools do MCP, protege rota nova com scope, trata os cinco estados, testa por HTTP e confere no navegador em três larguras e dois temas |
+| [`termfy-test`](termfy-test/SKILL.md) | cobrir os quatro modos com testes | padrões copiáveis para CLI em subprocesso, MCP com o client do SDK, TUI no renderer de teste e config em pasta temporária |
 | [`termfy-review`](termfy-review/SKILL.md) | auditar uma entrega sem editar | confere spec, testes, descriptions, exit codes, segredos, stdout do MCP, cores, docs e idioma; relata por gravidade com `arquivo:linha` |
 | [`termfy-docs`](termfy-docs/SKILL.md) | melhorar a documentação embutida | lê o `--skill` como um agente leria, corrige a cobertura apontada por `docs:check`, reescreve seções fracas e regenera o OpenCLI |
 | [`termfy-release`](termfy-release/SKILL.md) | publicar uma versão | SemVer a partir do changelog, `validate`, commit, tag imutável, push, release do workflow com binários e checksums, binário conferido |
@@ -77,8 +78,8 @@ starter kit da linguagem, onde a skill é executada.
 `bun run skills:validate` confere estrutura, links e a ausência de termos de
 linguagem nos arquivos comuns; `bun run skills:check-paths` confere os
 caminhos dos arquivos comuns e de `references/bun/` contra o
-`termfy-starter-kit-bun` e pula `references/go/` enquanto o kit Go não
-existir.
+`termfy-starter-kit-bun` e os de `references/go/` contra o
+`termfy-starter-kit-go`.
 
 ## Instalação
 

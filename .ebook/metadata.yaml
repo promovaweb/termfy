@@ -1,14 +1,15 @@
 ---
 title: "Termfy: guia do framework"
-subtitle: "Um binário em Bun, três modos: TUI, CLI e servidor MCP"
+subtitle: "Um binário, quatro modos: TUI, CLI, MCP e web"
 author:
   - "Promovaweb"
 publisher: "Promovaweb"
 lang: "pt-BR"
 rights: "Documentação do framework Termfy, Promovaweb"
-description: "Guia do método Termfy para construir ferramentas de terminal em Bun com TUI, CLI com saída em texto ou JSON e servidor MCP via stdio, usando o starter kit e as skills para agentes."
+description: "Guia do método Termfy para construir ferramentas de terminal em Bun ou em Go com TUI, CLI com saída em texto ou JSON, servidor MCP e modo web, usando o starter kit e as skills para agentes."
 subject:
   - "Bun"
+  - "Go"
   - "CLI"
   - "TUI"
   - "Model Context Protocol"

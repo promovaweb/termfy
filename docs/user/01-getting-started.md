@@ -1,7 +1,7 @@
 # Começar
 
 Neste capítulo você cria um binário a partir do template, dá a ele um nome
-e confere que os três modos respondem. O exemplo do guia é o `mycli`, uma
+e confere que os quatro modos respondem. O exemplo do guia é o `mycli`, uma
 ferramenta para consultar e atualizar os pedidos de uma loja. Ele ainda não
 tem nenhum command de pedidos: o objetivo aqui é ter o esqueleto rodando
 com a identidade certa, porque todo o resto parte dele.
@@ -10,6 +10,8 @@ com a identidade certa, porque todo o resto parte dele.
 
 - Bun 1.4.4 ou superior. Para instalar:
   `curl -fsSL https://bun.sh/install | bash`.
+- Para o kit em Go, troque o Bun pelo Go 1.27 ou superior. As diferenças estão
+  em [Se o seu projeto for em Go](#se-o-seu-projeto-for-em-go).
 - Git e acesso de leitura aos repositórios `promovaweb/termfy` e
   `promovaweb/termfy-starter-kit-bun`.
 - Um terminal com cores de 24 bits para a TUI. A CLI e o MCP funcionam em
@@ -27,7 +29,7 @@ git clone https://github.com/<seu-usuario>/mycli.git
 cd mycli
 ```
 
-O template já traz as 18 skills do Termfy em `.agents/skills/`. Você não
+O template já traz as 19 skills do Termfy em `.agents/skills/`. Você não
 precisa instalar nada além do Bun para continuar.
 
 ## 2. Peça o setup ao agente
@@ -48,7 +50,7 @@ A skill confirma os campos que faltarem e executa estes passos:
 | --- | --- | --- |
 | dependências | `bun install` | instala OpenTUI, SDK do MCP e Zod |
 | identidade | `bun run init -- --name mycli ...` | troca o nome do binário em `package.json`, `README.md`, `AGENTS.md`, `.env.example` e nos workflows |
-| skills | `bun run skills:check` | confere se as 18 skills do Termfy estão instaladas |
+| skills | `bun run skills:check` | confere se as 19 skills do Termfy estão instaladas |
 | descrição OpenCLI | `bun run opencli` | regenera `docs/opencli.json` com o nome novo |
 | validação | `bun run validate` | roda typecheck, testes, checagens da documentação e o build |
 | README | edição do arquivo | troca a abertura do template pelo propósito do `mycli` |
@@ -83,7 +85,7 @@ template.
 No fim, a skill sugere seguir para a `termfy-clispec`, que entrevista você
 sobre o propósito do binário. Antes, confira o que o setup entregou.
 
-## 3. Confira os três modos
+## 3. Confira os modos
 
 Durante o desenvolvimento, você roda o binário com `bun run dev --`
 seguido dos argumentos. Comece pela versão:
@@ -113,17 +115,19 @@ Usage
 
 Commands
 
-  tui                 Open the terminal interface (Overview and About). Requires a TTY.
+  tui                 Open the terminal interface. Requires a TTY.
   about               Show version, executable, runtime, platform and credits.
   config              Read and write preferences in ~/.mycli/settings.toml.
   credentials (cred)  Store encrypted secrets (AES-256-GCM) in ~/.mycli/credentials.json.
   mcp                 Start the MCP server (stdio) with tools, resources and prompts for agents.
+  serve               Start the web mode: web app, HTTP API, MCP over HTTP and OAuth for ChatGPT and claude.ai.
+  server              Status, connectivity, users, API tokens and OAuth clients of the web mode.
   skill               Print the embedded documentation, whole or by topic. Same effect as --skill.
   doctor              Check runtime, terminal, settings, key source and vault readability without changing files.
   completion          Print a registry-generated completion script for bash, zsh or fish.
 ```
 
-Esses oito commands são o esqueleto. Os commands que você criar aparecem
+Esses dez commands são o esqueleto. Os commands que você criar aparecem
 nesta mesma lista, com as mesmas options globais (`--json`, `--skill`,
 `--opencli`, `--no-color`). A ajuda termina com a tabela de exit codes,
 explicada no capítulo [CLI](03-cli.md).
@@ -344,3 +348,21 @@ O esqueleto roda, mas ninguém escreveu ainda o que o `mycli` deve fazer. O
 capítulo [Descrever e especificar](10-describe-and-specify.md) mostra a
 entrevista da `termfy-clispec`, o `CLISPEC.md` que ela grava e a primeira
 spec.
+
+## Se o seu projeto for em Go
+
+O caminho é o mesmo, com o template
+[`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go). O pedido ao agente também não muda:
+a `termfy-init` lê `stack = "go"` em `termfy.toml` e usa os comandos de Go.
+
+| Para | Bun | Go |
+| --- | --- | --- |
+| rodar em desenvolvimento | `bun run dev -- <args>` | `go run . <args>` |
+| dar nome ao projeto | `bun run init -- --name mycli` | `go run ./tools/init --name mycli` |
+| rodar os testes | `bun test` | `make test` |
+| validar tudo | `bun run validate` | `make validate` |
+| gerar o executável | `bun run build` | `make build` |
+
+No kit em Go, nome, título e versão ficam em `termfy.toml`, no lugar do
+`package.json`. O `--help` não lista `serve` nem `server`, porque a versão
+0.1.0 não tem modo web.

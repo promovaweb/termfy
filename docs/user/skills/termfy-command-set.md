@@ -5,7 +5,7 @@ A skill `termfy-command-set` entrega uma família de commands de uma vez:
 spec aberta prevê. Ela extrai as operações para funções compartilhadas e
 cria os três adaptadores: o command no CLI, a tool espelhada no MCP e a
 screen de lista e detalhe na TUI. No fim, você tem um recurso disponível nos
-três modos, com testes em cada um e os itens da spec marcados.
+quatro modos, com testes em cada um e os itens da spec marcados.
 
 ## Quando usar
 
@@ -22,7 +22,7 @@ sai antes, pela [termfy-api](termfy-api.md).
 
 ## Como pedir
 
-Para a família completa nos três modos:
+Para a família completa nos quatro modos:
 
 > Use a skill termfy-command-set para entregar `orders list` e
 > `orders show` com as tools `orders_list` e `orders_show` e a screen
@@ -170,7 +170,7 @@ Use "mycli orders list --help".
   Verbo criado por simetria vira código sem teste nem dono.
 - **Uma função, três adaptadores.** A tool não chama `Command.run` e a
   screen não executa a CLI em subprocesso. Formatação e protocolo ficam nos
-  adaptadores para o domínio responder igual nos três modos.
+  adaptadores para o domínio responder igual nos quatro modos.
 - **Defaults aplicados em `run`.** `OptionDefinition.default` só documenta.
   O parser não preenche `ctx.options`, então `run` resolve o padrão.
 - **`--json` não se repete.** Ela é global e chega a todas as folhas.
@@ -186,7 +186,7 @@ Use "mycli orders list --help".
   `keyValueTable` no detalhe, com `stateView` para vazio, carregando e
   erro. `n` cria pelo `ctx.prompt`, `Enter` abre o detalhe, `d` apaga com
   `ctx.confirm` e `danger`, `r` recarrega.
-- **Mesma expectativa nos testes.** Os três modos usam a mesma fonte local
+- **Mesma expectativa nos testes.** Os quatro modos usam a mesma fonte local
   controlada, sem rede real nem o cofre da pessoa.
 
 ## O que ela entrega
@@ -203,7 +203,7 @@ os nomes das tools e um frame da screen.
 | `src/mcp/server.ts` | chamada em `registerAll` |
 | `src/tui/screens/orders.ts` | screen de lista e detalhe |
 | `src/tui/screens/index.ts` | screen na lista de abas |
-| `tests/` e `docs/` | testes dos três modos e capítulos atualizados |
+| `tests/` e `docs/` | testes dos quatro modos e capítulos atualizados |
 | `docs/opencli.json` | regenerado por `bun run opencli` |
 
 ## Próxima skill

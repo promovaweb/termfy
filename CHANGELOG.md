@@ -2,6 +2,22 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.18.0] - 2026-12-29
+
+### Adicionado
+
+- Suporte a projetos em Go: guias em `references/go/` para 13 skills e a coluna Go de `stacks.md`, conferidos contra o `promovaweb/termfy-starter-kit-go`.
+- Skill `termfy-web`, que constrói páginas no app web, rotas da API HTTP e o acesso de cada uma.
+- Regra dos quatro modos: a spec diz o que cada funcionalidade entrega em TUI, CLI, MCP e web, ou por que fica fora de um deles.
+- Trecho "Bun ou Go" no guia, com a tabela para escolher o kit e os comandos equivalentes.
+- Página da `termfy-web`, tela de teste da API e endereço público pelo navegador no capítulo do modo web.
+- Banner da StayCloud, patrocinadora do projeto, no README.
+
+### Alterado
+
+- O capítulo "Três modos" passa a se chamar "Quatro modos".
+- `skills:check-paths` confere alvos do `Makefile`, pastas `internal/` e `tools/` e as duas colunas de `stacks.md`.
+
 ## [0.17.0] - 2026-12-29
 
 ### Adicionado

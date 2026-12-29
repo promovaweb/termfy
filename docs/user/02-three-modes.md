@@ -1,6 +1,6 @@
-# Três modos
+# Quatro modos
 
-## Despacho dos três modos
+## Despacho dos modos
 
 `src/main.ts` decide o modo em três linhas:
 
@@ -13,6 +13,11 @@
 
 `serve` segue a mesma regra: é um comando que fica aberto enquanto o servidor
 atende. O [modo web](15-web-mode.md) reaproveita as tools do MCP e o cofre.
+
+Uma funcionalidade nova chega aos quatro modos. Na web, cada tool registrada
+ganha um formulário na tela Tools sem código adicional. Você decide quando ela
+merece uma página própria, criada com a skill
+[termfy-web](skills/termfy-web.md).
 
 Isso mantém um único executável e um único `--help`. Não existe `mycli-tui`
 nem `mycli-mcp`.
@@ -49,6 +54,9 @@ saída 3. Confira o exit code além do envelope.
 funções, resources para leitura e prompts para orientar a conversa. A tool `skill`
 devolve a mesma documentação do `--skill`, então o agente descobre o
 binário sem sair do protocolo.
+
+**Web** quando você quer o binário no navegador, chamar suas funções por HTTP
+ou conectar o ChatGPT e o claude.ai pela rede. É o único modo com login.
 
 ## Documentação embutida
 

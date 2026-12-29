@@ -24,6 +24,7 @@ docs/user/skills/termfy-api-import.md
 docs/user/skills/termfy-cli.md
 docs/user/skills/termfy-tui.md
 docs/user/skills/termfy-mcp.md
+docs/user/skills/termfy-web.md
 docs/user/skills/termfy-config.md
 docs/user/skills/termfy-api.md
 docs/user/skills/termfy-database.md

@@ -118,7 +118,7 @@ CI, use `--stdin` com o segredo vindo do ambiente.
 
 A [termfy-api](skills/termfy-api.md) cria `src/api/uazapi.ts` como o
 único arquivo que chama `fetch`. Commands, tools e a tela chamam as
-funções dele, então os três modos falam com a API do mesmo jeito.
+funções dele, então os quatro modos falam com a API do mesmo jeito.
 
 A base é uma função de request que aplica o contrato do client:
 timeout por tentativa, retry só para leitura e erro sem segredo.

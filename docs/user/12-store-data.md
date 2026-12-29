@@ -175,4 +175,4 @@ migrations estão embutidas.
 ## Próximo passo
 
 O capítulo [Testar, revisar e publicar](13-test-review-release.md) fecha o
-ciclo: testes nos três modos, revisão por gravidade e release.
+ciclo: testes nos quatro modos, revisão por gravidade e release.

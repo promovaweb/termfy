@@ -5,7 +5,7 @@
 | Termo | Significado no Termfy |
 | --- | --- |
 | binário | o executável único gerado pelo `bun build --compile`, com TUI, CLI e MCP |
-| starter kit | o template `promovaweb/termfy-starter-kit-bun`, ponto de partida de cada binário |
+| starter kit | o template de onde sai cada binário: `promovaweb/termfy-starter-kit-bun` ou `promovaweb/termfy-starter-kit-go` |
 | projeto derivado | o repositório criado a partir do starter kit, como o `mycli` |
 | skill | pasta com `SKILL.md` e `references/` que ensina o agente a fazer uma etapa |
 | `CLISPEC.md` | visão macro única do binário: propósito, públicos, limites, superfície entregue e índice das specs |
