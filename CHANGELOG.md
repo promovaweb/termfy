@@ -2,6 +2,12 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.16.2] - 2026-12-29
+
+### Corrigido
+
+- O ebook sai com a edição v0.16.2. Na 0.16.1 ele foi regravado com o rótulo da v0.16.0; os arquivos originais daquela edição voltaram.
+
 ## [0.16.1] - 2026-12-29
 
 ### Alterado
