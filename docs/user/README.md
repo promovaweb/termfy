@@ -76,4 +76,4 @@ do que ela produz, os contratos que segue e para onde o fluxo vai depois.
 - [`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun):
   esqueleto em Bun, template do GitHub, com os quatro modos.
 - [`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go):
-  esqueleto em Go, template do GitHub, com TUI, CLI e MCP via stdio.
+  esqueleto em Go, template do GitHub, com os mesmos quatro modos.

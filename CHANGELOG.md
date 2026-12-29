@@ -2,6 +2,12 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.19.1] - 2026-12-29
+
+### Corrigido
+
+- A abertura do guia descreve o kit em Go com os quatro modos.
+
 ## [0.19.0] - 2026-12-29
 
 ### Adicionado
