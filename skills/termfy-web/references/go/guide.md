@@ -140,6 +140,19 @@ Os testes HTTP montam o servidor com `server.NewContext` e
 `web/tests/browser.mjs` percorre o painel com o Playwright em 360, 768 e
 1440 px, nos dois temas. Acrescente ali a página nova.
 
+## Documentação de recursos na web
+
+No kit Go a partir da 0.4.0, o painel documenta os recursos do binário a partir dos registros, sem
+lista escrita à mão: `/cli` lê `GET /api/v1/cli` (a árvore OpenCLI do
+registry de comandos, com argumentos, opções e códigos de saída),
+`/tools` lista as tools executáveis e, ao fim, os resources e prompts do
+catálogo de `GET /api/v1/mcp`, e `/console` monta as operações da API do
+OpenAPI. Quando um comando, parâmetro, tool, resource, prompt ou rota
+novo entra no registro, ele aparece nessas páginas automaticamente:
+depois de criar um parâmetro novo, suba o `serve` e confira a página
+correspondente antes de encerrar a tarefa. Se não aparecer, falta
+`description` no registro ou a rota nova não foi ligada.
+
 ## Rodar em container
 
 A partir da v0.3.0 o kit traz `Dockerfile` e `docker-compose.yml`. A imagem

@@ -2,6 +2,22 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.21.0] - 2026-12-29
+
+### Adicionado
+
+- Documentação de recursos na web nas skills: a `termfy-cli` manda
+  conferir a página `/cli` do painel (gerada de `GET /api/v1/cli`)
+  sempre que um comando, argumento ou parâmetro novo entra no
+  registry, e o guia Go da `termfy-web` descreve as páginas geradas
+  dos registros (`/cli`, `/tools` com resources e prompts de
+  `/api/v1/mcp`, `/console`), no kit Go a partir da 0.4.0.
+- Fluxo "binário a partir de uma API" no `references/flow.md` da
+  skill `termfy` e na `termfy-api-import`: um prompt com a
+  documentação ou o `openapi.yaml` vira proposta, spec, client,
+  commands e tools, com a conferência das superfícies na web. O guia
+  passo a passo da pessoa é o `docs/api-binary.md` do kit.
+
 ## [0.20.0] - 2026-12-29
 
 ### Adicionado

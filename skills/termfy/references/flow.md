@@ -22,6 +22,23 @@
 
 Os estágios 3 a 14 se repetem a cada spec da lista.
 
+## Binário a partir de uma API (prompt único)
+
+Quando a pessoa cola uma documentação ou um `openapi.yaml` e pede "um
+binário para esta API", o ciclo é o mesmo, com a entrada trocada: o
+estágio 3 roda pela `termfy-api-import`, que lê a documentação inteira,
+mapeia endpoints em resources e mostra a proposta (commands, tools,
+settings e credencial) antes de gravar a spec. Aprovada a spec, os
+estágios seguem na ordem: `termfy-api` cria o client com a credencial no
+cofre, `termfy-command-set` gera commands e tools por recurso, e o
+estágio Web confirma que os recursos aparecem sozinhos nas páginas de
+documentação do painel (`/cli`, `/tools` e `/console`, geradas dos
+registros por `/api/v1/cli`, `/api/v1/mcp` e o OpenAPI). O prompt da
+pessoa pode ser um só; os checkpoints continuam sendo a proposta da
+`termfy-api-import` e a conferência antes da release. O guia para a
+pessoa, com o prompt de exemplo, é o guia de binário a partir de uma
+API da documentação do projeto.
+
 ## Como escolher o estágio no diagnóstico
 
 Leia `CLISPEC.md` e o `Status:` de cada arquivo de `specs/`.

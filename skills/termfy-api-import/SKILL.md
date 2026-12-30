@@ -93,6 +93,13 @@ screens. O `CLISPEC.md` só recebe as entradas quando a spec é fechada.
    `termfy-api` para o client, `termfy-command-set` por recurso e, ao
    final, o fechamento da spec pelo ciclo de `termfy-spec`, com a
    conferência manual descrita em `references/spec-contract.md`.
+10. Quando a pessoa pediu o binário pronto com um prompt só, não pare na
+    spec: com a proposta aprovada, conduza a implementação pela
+    sequência do item 9 e confira as superfícies geradas dos registros
+    (os commands em `/cli`, as tools, resources e prompts em `/tools` e
+    as rotas em `/console` do painel web), como manda a `termfy-web`.
+    O guia da pessoa para esse fluxo é o guia de binário a partir de
+    uma API da documentação do projeto.
 
 ## Marcos
 

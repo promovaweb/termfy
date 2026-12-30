@@ -74,6 +74,14 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 7. Rode a validação completa.
 8. Atualize `docs/cli.md` quando o comando trouxer conceito novo. A pasta `docs/`
    é a documentação do próprio projeto e entra no binário pelo `--skill`.
+9. Confira a documentação de recursos na web: a página `/cli` do painel
+   lê a árvore do registry por `GET /api/v1/cli`, então comando, argumento
+   ou parâmetro novo aparece nela sem editar a web. Suba o `serve`, abra
+   `/cli` e confira o item novo com a descrição certa; se a página não
+   mostrar, a `description` do registry está faltando ou a rota quebrou.
+   O mesmo vale para o MCP: tool, resource ou prompt novo aparece em
+   `/tools` pelo catálogo de `/api/v1/mcp`, e rota nova da API aparece no
+   `/console`. Nunca escreva a lista de comandos à mão na web.
 
 ## Itens da spec
 
