@@ -31,6 +31,7 @@ de linguagem têm o seu guide e consultam esta tabela para os comandos comuns.
 | Schema de settings | `SETTINGS_SCHEMA` em `src/config/settings.ts` | `settingsSchema` em `internal/config/settings.go` |
 | Leitura de credenciais | `getCredential("<nome>")` de `src/config/credentials.ts` | `config.GetCredential("<nome>")` de `internal/config/credentials.go` |
 | Ler JSON ou YAML de uma documentação | `bun -e` com `JSON.parse` ou `Bun.YAML.parse` | `go run` com `encoding/json` da biblioteca padrão ou `jq` |
+| Distribuição em container | o kit em Bun não traz Dockerfile (mantido pela comunidade) | `Dockerfile` multi-stage e `docker-compose.yml` com Cloudflare Tunnel na mesma rede; `make docker-build`, `docker compose up -d`; dados em volume na pasta `<BIN>_HOME` |
 
 ## Compatibilidade das skills sem guide
 

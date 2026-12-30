@@ -2,6 +2,19 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.20.0] - 2026-12-29
+
+### Adicionado
+
+- Distribuição em container nas skills: a `termfy-release` trata a imagem
+  Docker como artefato da versão quando o projeto tem `Dockerfile`
+  (build, tag com a versão, `--version` e `/healthz` dentro da imagem), a
+  checklist ganha a seção da imagem e do Cloudflare Tunnel, `stacks.md`
+  registra os comandos de container do kit em Go e o guia Go da
+  `termfy-web` explica o `serve` atrás do tunnel, com `server.public_url`
+  e `server.trust_proxy`. Vale com o `Dockerfile` e o
+  `docker-compose.yml` do kit em Go 0.3.0.
+
 ## [0.19.1] - 2026-12-29
 
 ### Corrigido

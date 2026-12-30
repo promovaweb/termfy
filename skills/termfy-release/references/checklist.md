@@ -94,6 +94,31 @@ linha correspondente. No Windows, selecione o `.exe`, confira o hash com
 `Get-FileHash -Algorithm SHA256` e execute `--version` pelo PowerShell.
 Não tente executar um alvo incompatível com a máquina.
 
+## Imagem Docker (quando o projeto tiver `Dockerfile`)
+
+Construa a partir do commit da release e marque com a versão:
+
+```bash
+docker build -t "$release_bin:$release_version" .
+docker run --rm "$release_bin:$release_version" --version
+```
+
+A saída de `--version` dentro da imagem deve informar a mesma X.Y.Z dos
+executáveis. Depois confira o modo web com dados descartáveis:
+
+```bash
+docker run -d --name release-check -p 127.0.0.1:18080:8080 "$release_bin:$release_version"
+curl http://127.0.0.1:18080/healthz
+docker rm -f release-check
+```
+
+Com Cloudflare Tunnel, `docker compose config` deve mostrar o serviço do
+binário e o `cloudflared` na mesma rede, o token vindo de variável de
+ambiente (nunca gravado no repositório) e nenhuma porta do binário
+publicada fora de `127.0.0.1`. O hostname público do tunnel aponta para o
+serviço do binário, e `server.public_url` recebe esse endereço HTTPS,
+para a checagem de origem e o OAuth funcionarem atrás do proxy.
+
 ## Quando falhar
 
 Leia a etapa e o log antes de alterar código:

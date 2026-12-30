@@ -21,6 +21,10 @@ coluna da linguagem do projeto.
   e se alguma continua aberta.
 - `.github/workflows/release.yml` e o script de build do kit, que definem
   o evento de publicação, os alvos e os nomes dos arquivos.
+- `Dockerfile` e `docker-compose.yml`, quando o projeto distribui em
+  container: a imagem faz parte da publicação, com a mesma versão dos
+  executáveis, e a documentação de container do projeto traz o passo a
+  passo do tunnel.
 - [references/versioning.md](references/versioning.md) para escolher a versão
   a partir das mudanças descritas no changelog.
 - [references/checklist.md](references/checklist.md) para publicar, conferir
@@ -46,6 +50,14 @@ coluna da linguagem do projeto.
    apenas de preparação termina com os arquivos e verificações prontos.
 8. Considere a publicação concluída após conferir o workflow, os cinco
    executáveis, os checksums e `--version` de um asset baixado.
+9. Quando o projeto tiver `Dockerfile`, a imagem também é um artefato da
+   versão: construa a imagem a partir do commit da release, marque-a com a
+   versão (`<bin>:X.Y.Z`), rode `--version` dentro dela e suba o `serve`
+   para conferir `/healthz`, conforme
+   [references/checklist.md](references/checklist.md). O compose com
+   Cloudflare Tunnel sobe o binário e o `cloudflared` na mesma rede, sem
+   porta pública no host: o hostname público aponta para o serviço do
+   binário, e `server.public_url` recebe esse endereço HTTPS.
 
 ## Passos
 

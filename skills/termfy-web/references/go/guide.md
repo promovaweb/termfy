@@ -140,6 +140,18 @@ Os testes HTTP montam o servidor com `server.NewContext` e
 `web/tests/browser.mjs` percorre o painel com o Playwright em 360, 768 e
 1440 px, nos dois temas. Acrescente ali a página nova.
 
+## Rodar em container
+
+A partir da v0.3.0 o kit traz `Dockerfile` e `docker-compose.yml`. A imagem
+roda o `serve` em `0.0.0.0:8080`, com a pasta de dados num volume em
+`<BIN>_HOME`. O compose sobe o binário e o `cloudflared` na mesma rede,
+para expor o painel por um Cloudflare Tunnel sem porta pública no host:
+no painel da Cloudflare, o hostname público aponta para o serviço do
+binário (`http://<bin>:8080`), e o projeto grava esse endereço HTTPS em
+`server.public_url`, com `server.trust_proxy` ligado. Sem isso, o login
+atrás do tunnel falha na checagem de origem. O passo a passo fica em
+`docs/docker.md` do projeto.
+
 ## Compatibilidade
 
 Starter kit Go a partir da v0.2.0. Projeto criado na v0.1.x não tem `web/`,
