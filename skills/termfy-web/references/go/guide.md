@@ -151,7 +151,8 @@ OpenAPI. Quando um comando, parâmetro, tool, resource, prompt ou rota
 novo entra no registro, ele aparece nessas páginas automaticamente:
 depois de criar um parâmetro novo, suba o `serve` e confira a página
 correspondente antes de encerrar a tarefa. Se não aparecer, falta
-`description` no registro ou a rota nova não foi ligada.
+`description` no registro ou a rota nova não foi ligada. A tabela de
+exit codes tem a página `/exit-codes`, do mesmo documento.
 
 ## Rodar em container
 

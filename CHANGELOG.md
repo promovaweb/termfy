@@ -2,6 +2,14 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.21.1] - 2026-12-29
+
+### Adicionado
+
+- O guia Go da `termfy-web` cita a página `/exit-codes` do painel, que
+  mostra a tabela fixa de códigos de saída do mesmo documento OpenCLI
+  da página `/cli` (kit Go 0.5.0).
+
 ## [0.21.0] - 2026-12-29
 
 ### Adicionado
