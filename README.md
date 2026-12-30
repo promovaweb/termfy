@@ -59,6 +59,47 @@ O agente conduz a instalação, a identidade e as verificações. Para seguir
 até a implementação do produto, use `termfy` com a descrição da
 ferramenta. Para ajustar uma identidade existente, use `termfy-brand`.
 
+## Criar um binário para uma API
+
+Para ir da documentação de uma API ao binário pronto, chame a skill
+`termfy`, que coordena as outras. Abra o terminal na pasta do projeto
+criado pelo template e rode o exemplo do seu agente:
+
+### Claude Code
+
+```bash
+claude '/termfy Crie o binário mycli a partir do openapi.yaml em docs/api/.
+Quero consultar as encomendas da loja pela CLI, pelo MCP e pela API HTTP
+do binário, com o token guardado no cofre. Comece pela leitura.'
+```
+
+### Codex
+
+```bash
+codex '$termfy Crie o binário mycli a partir do openapi.yaml em docs/api/.
+Quero consultar as encomendas da loja pela CLI, pelo MCP e pela API HTTP
+do binário, com o token guardado no cofre. Comece pela leitura.'
+```
+
+### Antigravity
+
+```bash
+agy -i '/termfy Crie o binário mycli a partir do openapi.yaml em docs/api/.
+Quero consultar as encomendas da loja pela CLI, pelo MCP e pela API HTTP
+do binário, com o token guardado no cofre. Comece pela leitura.'
+```
+
+### Muse Code
+
+```bash
+muse 'Use a skill termfy. Crie o binário mycli a partir do openapi.yaml em docs/api/.
+Quero consultar as encomendas da loja pela CLI, pelo MCP e pela API HTTP
+do binário, com o token guardado no cofre. Comece pela leitura.'
+```
+
+O binário também é uma API HTTP: com `mycli serve`, cada tool responde em
+`/api/v1/tools/<nome>`, e você pode pedir rotas suas ao agente.
+
 Peça ao agente para usar `termfy-init` no modo de manutenção das skills.
 Ela instala, atualiza ou repara as cópias do Termfy e confere o lock, os
 links dos agentes e a compatibilidade, preservando a identidade, o

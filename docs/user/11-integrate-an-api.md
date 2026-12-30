@@ -15,6 +15,64 @@ requests e os commands receberem a instância por parâmetro.
 | commands | [termfy-cli](skills/termfy-cli.md) | `instances list`, `instances status`, `messages send` |
 | tools e tela | [termfy-mcp](skills/termfy-mcp.md) e [termfy-tui](skills/termfy-tui.md) | leitura pelo agente e aba Instances |
 
+## Do zero, com um pedido só
+
+Se o binário ainda não existe, chame a skill [termfy](skills/termfy.md) com
+a documentação da API. Ela coordena o setup, a spec, o client, os commands
+e as tools, e para nos momentos em que você aprova. Abra o terminal na
+pasta do projeto criado pelo template e rode o exemplo do seu agente:
+
+### Claude Code
+
+```bash
+claude '/termfy Crie o binário mycli a partir do openapi.yaml em docs/api/.
+Quero consultar as encomendas da loja pela CLI, pelo MCP e pela API HTTP
+do binário, com o token guardado no cofre. Comece pela leitura.'
+```
+
+### Codex
+
+```bash
+codex '$termfy Crie o binário mycli a partir do openapi.yaml em docs/api/.
+Quero consultar as encomendas da loja pela CLI, pelo MCP e pela API HTTP
+do binário, com o token guardado no cofre. Comece pela leitura.'
+```
+
+### Antigravity
+
+```bash
+agy -i '/termfy Crie o binário mycli a partir do openapi.yaml em docs/api/.
+Quero consultar as encomendas da loja pela CLI, pelo MCP e pela API HTTP
+do binário, com o token guardado no cofre. Comece pela leitura.'
+```
+
+### Muse Code
+
+```bash
+muse 'Use a skill termfy. Crie o binário mycli a partir do openapi.yaml em docs/api/.
+Quero consultar as encomendas da loja pela CLI, pelo MCP e pela API HTTP
+do binário, com o token guardado no cofre. Comece pela leitura.'
+```
+
+Mantenha as aspas simples: com aspas duplas, o shell trocaria `$termfy` por
+um texto vazio. No Muse Code e no Antigravity, aceite o diálogo de confiança
+da pasta, porque sem ele as skills do projeto não são carregadas.
+
+### O binário também é a sua API
+
+Com `mycli serve`, cada tool responde por HTTP em `/api/v1/tools/<nome>`,
+protegida por um token do painel. Quando outro sistema precisa de outro
+endereço ou formato, peça uma rota ao agente:
+
+> Crie a rota GET /api/v1/orders/late, que devolve as encomendas atrasadas
+> com o nome e o telefone do cliente. Scope de leitura.
+
+A descrição de todas as rotas fica em `/api/v1/openapi.json`. O modo web
+tem um capítulo próprio em [Modo web](15-web-mode.md).
+
+O restante deste capítulo mostra cada etapa por dentro, num `mycli` que já
+existe.
+
 ## O contrato da uazapi
 
 A API usa dois tokens com papéis diferentes. Entender isso antes de pedir

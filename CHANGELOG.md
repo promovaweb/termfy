@@ -2,6 +2,16 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.21.2] - 2026-12-30
+
+### Alterado
+
+- README e guia "Integrar uma API" mostram como criar um binário a partir
+  de uma API chamando a skill `termfy`, com o comando de cada agente:
+  Claude Code, Codex, Antigravity e Muse Code.
+- O guia mostra que o binário também é uma API HTTP, com rotas próprias a
+  pedido.
+
 ## [0.21.1] - 2026-12-29
 
 ### Adicionado
