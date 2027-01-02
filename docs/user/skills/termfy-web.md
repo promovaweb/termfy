@@ -60,17 +60,17 @@ Para revisar:
 
 ## O que ela entrega
 
-| Mudança | Kit em Bun | Kit em Go |
-| --- | --- | --- |
-| página nova ou alterada | `src/web/pages/<pagina>.tsx` | `web/pages/<pagina>.tsx` |
-| rota e item do menu | `src/web/app/app.tsx` e `shell.tsx` | `web/app/app.tsx` e `shell.tsx` |
-| rota da API, quando a página precisa | `src/server/api.ts` e `openapi.ts` | `internal/server/api.go` e `openapi.go` |
-| testes por HTTP | `tests/` | `internal/server/` |
-| descrição da página | `docs/web.md` | `docs/web.md` |
+| Mudança | Arquivo |
+| --- | --- |
+| página nova ou alterada | `web/pages/<pagina>.tsx` |
+| rota e item do menu | `web/app/app.tsx` e `web/app/shell.tsx` |
+| rota da API, quando a página precisa | `internal/server/api.go` e `internal/server/openapi.go` |
+| testes por HTTP | `internal/server/` |
+| descrição da página | `docs/web.md` |
 
-No kit em Go, o painel pronto vai versionado em `internal/web/dist/`. A skill
-roda `make web` para regravá-lo, o que pede o Bun só na máquina de quem altera
-as páginas.
+O painel compilado vai versionado em `internal/web/dist/` e embutido no
+executável Go. A skill roda `make web` (`go run ./tools/webbuild`) para
+regravá-lo e `make validate` ao concluir.
 
 O relato traz o endereço, as permissões, os estados cobertos e as capturas nas
 três larguras.

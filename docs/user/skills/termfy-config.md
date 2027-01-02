@@ -1,12 +1,12 @@
 # termfy-config
 
-A skill `termfy-config` mantém o que o seu binário guarda em `~/.<bin>/`:
-as preferências em `settings.toml`, os segredos no cofre cifrado
-`credentials.json`, a master key e as variáveis de ambiente que mudam esse
-comportamento. Ela acrescenta keys ao `SETTINGS_SCHEMA` e liga credenciais
-aos commands e às tools que as consomem. No fim, você tem a key visível em
-`config schema`, a credencial lida com segurança e testes isolados da sua
-pasta pessoal.
+A skill `termfy-config` cuida das preferências, dos segredos cifrados, da
+master key e das variáveis de ambiente que mudam esse comportamento.
+Preferências e segredos ficam em `~/.<bin>/data.db`, com a chave mestra em
+`master.key` ou em `<BIN>_MASTER_KEY`. Ela acrescenta keys ao schema e liga
+credenciais aos commands e às tools que as consomem. No fim, você tem a key
+visível em `config schema`, a credencial lida com segurança e testes isolados
+da sua pasta pessoal.
 
 ## Quando usar
 
@@ -43,47 +43,55 @@ Para preparar o CI:
 1. Lê a spec aberta em `specs/`: as settings e credenciais da Surface, o
    Behavior, o Design e os itens `#termfy-config`. Sem spec que cubra o
    pedido, chama a skill `termfy-spec` antes.
-2. Lê `docs/configuration.md` e os arquivos de `src/config/`: `paths.ts`,
-   `settings.ts`, `crypto.ts` e `credentials.ts`.
-3. Para uma key: acrescenta a definição em `SETTINGS_SCHEMA`, lê o valor com
-   `getPath(readSettings(), "group.key")` e testa em
-   `tests/config.test.ts` a conversão e o padrão.
-4. Para uma credencial: chama `getCredential(name)` no início do `run` ou
-   do callback da tool, antes de qualquer efeito. Acrescenta
-   `ExitCode.CREDENTIALS` em `exitCodes` do command.
+2. Lê `docs/configuration.md` e os arquivos de `internal/config/`:
+   `paths.go`, `settings.go`, `crypto.go` e `credentials.go`.
+3. Para uma key: acrescenta a definição em `settingsSchema`, lê o valor com
+   `config.ReadSettings()` e `config.GetPath(settings, "group.key")`, e
+   testa em `internal/config/config_test.go` a conversão e o padrão.
+4. Para uma credencial: chama `config.GetCredential(name)` no início de
+   `Run` ou do handler da tool, antes de qualquer efeito. Acrescenta
+   `app.ExitCredentials` em `ExitCodes` do command.
 5. Documenta a key ou a credencial em `docs/configuration.md` e na
-   `longDescription` do command que a usa.
-6. Roda `bun run validate` ao concluir o escopo e marca `[x]` nos itens.
+   `LongDescription` do command que a usa.
+6. Roda `make validate` ao concluir o escopo e marca `[x]` nos itens.
 
 ## Exemplo
 
-Duas keys novas entram em `SETTINGS_SCHEMA`, no `src/config/settings.ts`:
+Duas keys novas entram em `settingsSchema`, em `internal/config/settings.go`:
 
-```ts
+```go
 {
-  key: "shop.baseUrl",
-  type: "string",
-  default: "https://api.example.com",
-  description: "Base URL for the shop API.",
+    Key:         "shop.baseUrl",
+    Type:        SettingString,
+    Default:     "https://api.example.com",
+    Description: "Base URL for the shop API.",
 },
 {
-  key: "shop.pageSize",
-  type: "number",
-  default: 10,
-  description: "Default number of orders returned by orders list.",
+    Key:         "shop.pageSize",
+    Type:        SettingNumber,
+    Default:     int64(10),
+    Description: "Default number of orders returned by orders list.",
 },
 ```
 
 O command lê os dois valores e a credencial em tempo de chamada:
 
-```ts
-import { getPath, readSettings } from "../../config/settings.ts";
-import { getCredential } from "../../config/credentials.ts";
-
-const settings = readSettings();
-const baseUrl = String(getPath(settings, "shop.baseUrl"));
-const pageSize = Number(getPath(settings, "shop.pageSize") ?? 10);
-const token = getCredential("shop.token");
+```go
+settings, err := config.ReadSettings()
+if err != nil {
+    return cli.Result{}, err
+}
+baseURL, _ := config.GetPath(settings, "shop.baseUrl")
+pageSize := int64(10)
+if raw, ok := config.GetPath(settings, "shop.pageSize"); ok {
+    if v, ok := raw.(int64); ok {
+        pageSize = v
+    }
+}
+token, err := config.GetCredential("shop.token")
+if err != nil {
+    return cli.Result{}, err
+}
 ```
 
 O `config schema` já mostra as keys. O `config set` converte o texto para
@@ -108,7 +116,7 @@ leitura mascara o valor por padrão:
 
 ```console
 $ printf '%s\n' "$SHOP_TOKEN" | mycli credentials set shop.token --stdin
-✓ credential "shop.token" saved to /home/ana/.mycli/credentials.json
+✓ credential "shop.token" saved to /home/ana/.mycli/data.db
 $ mycli credentials get shop.token
 shp_************op
 $ mycli credentials get shop.token --json
@@ -130,20 +138,19 @@ mycli orders list --json
 ## Regras que a skill segue
 
 - **Preferência em settings, segredo no cofre.** O que dá acesso a um
-  serviço vai para `credentials.json`, porque `settings.toml` fica em texto
-  claro.
+  serviço vai para o cofre, porque o setting fica em texto claro.
 - **Key nova no schema.** Com `key`, `type`, `default` e `description`, a key
   ganha conversão, padrão e linha em `config schema`. Fora do schema ela é
   aceita como texto livre, sem validação.
 - **Nome de credencial em `service.purpose`.** Minúsculas, como
   `shop.token` ou `openai.api_key`. O cofre rejeita outro formato com
   código 2.
-- **`getCredential` sem desvio.** A função lança `AppError` com código 4
-  quando o valor falta. Capturar esse erro para seguir sem o valor esconde
-  da pessoa o passo que falta.
+- **`config.GetCredential` sem desvio.** A função devolve `*app.Error` com
+  código 4 quando o valor falta. Capturar esse erro para seguir sem o valor
+  esconde da pessoa o passo que falta.
 - **Segredo fora de saída.** O valor não aparece em argument, log, mensagem
   de erro, `--json` sem `--reveal`, resposta de tool ou frame da TUI.
-  `mask()` cobre qualquer exibição.
+  `config.Mask()` cobre qualquer exibição.
 - **Permissões 0600 e 0700.** Arquivos e pasta mantêm esses modos para
   outros usuários da máquina não lerem o cofre.
 - **Variável antes do arquivo.** `<BIN>_MASTER_KEY` tem prioridade sobre
@@ -153,7 +160,8 @@ mycli orders list --json
   chave atual e grava uma nova em `master.key`. Com `--from-env`, a chave
   antiga vem de `master.key` e a nova vem da variável.
 - **Testes isolados.** `<BIN>_HOME` aponta para uma pasta temporária, como
-  em `tests/config.test.ts`, para o teste não ler o cofre da pessoa.
+  em `internal/config/config_test.go`, para o teste não ler o cofre da
+  pessoa.
 
 O cofre protege contra leitura casual, backup e varredura de disco. Ele não
 protege contra outro processo do mesmo usuário do sistema, que lê
@@ -167,11 +175,11 @@ os testes executados. Valores de credenciais ficam fora da resposta.
 
 | Arquivo | Mudança |
 | --- | --- |
-| `src/config/settings.ts` | keys novas em `SETTINGS_SCHEMA` |
-| `tests/config.test.ts` | conversão e padrão das keys |
+| `internal/config/settings.go` | keys novas em `settingsSchema` |
+| `internal/config/config_test.go` | conversão e padrão das keys |
 | `docs/configuration.md` | tabela de keys e nomes de credenciais |
-| `src/cli/commands/<nome>.ts` | `getCredential` e `ExitCode.CREDENTIALS` |
-| `src/mcp/tools/<grupo>.ts` | leitura da credencial e `isError` |
+| `internal/cli/commands/<nome>.go` | `config.GetCredential` e `app.ExitCredentials` |
+| `internal/mcpserver/tools_<grupo>.go` | leitura da credencial e `IsError` |
 | `specs/<spec>.md` | itens `#termfy-config` marcados com `[x]` |
 
 ## Próxima skill

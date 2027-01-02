@@ -227,33 +227,29 @@ qualidade em `skills/termfy-tui/references/`.
 
 ## Testar sem terminal
 
-O OpenTUI tem um renderer de teste. `tests/tui.test.ts` monta a interface em
-memória, envia teclas e confere o frame como texto:
+A TUI em Bubble Tea é testada em memória pelo harness de
+`internal/tui/harness_test.go`, que monta o shell em larguras fixas, envia
+teclas e eventos de mouse e confere o frame renderizado como texto:
 
-```ts
-import { expect } from "bun:test";
-import { createTestRenderer } from "@opentui/core/testing";
-import { mountTui } from "../src/tui/index.ts";
-
-const setup = await createTestRenderer({ width: 120, height: 32 });
-const closed = mountTui(setup.renderer, {});
-await setup.renderOnce();
-expect(setup.captureCharFrame()).toContain("Environment");
-setup.mockInput.pressKey("2");
-await setup.renderOnce();
-expect(setup.captureCharFrame()).toContain("Settings");
-setup.mockInput.pressKey("q");
-await closed;
+```go
+h := newHarness(t, 120, 32)
+if !strings.Contains(h.View(), "Environment") {
+    t.Fatalf("expected overview content")
+}
+h.SendKey("2")
+if !strings.Contains(h.View(), "Settings") {
+    t.Fatalf("expected settings tab")
+}
 ```
 
 Capture um frame em 60×16, 80×24 e 120×32 para cobrir as três faixas.
-`mountTui` aceita qualquer renderer; `startTui` cria o renderer real.
-Essa separação é o que permite testar a TUI em CI. `setup.mockMouse` envia
-clique, hover e roda, para conferir o caminho de mouse da mesma ação.
+O modelo do shell é independente do terminal real, o que permite rodar os
+testes da TUI em CI. O harness também envia clique, hover e roda para
+conferir o caminho de mouse da mesma ação.
 
 Os diálogos também entram no teste: aceite e negue um `confirm`, envie um
-valor recusado por `validate` e capture o frame de um `prompt` com `secret`
+valor recusado por validação e capture o frame de um `prompt` secreto
 para conferir a ausência do valor.
 
-A skill `termfy-tui` traz o guia de design completo e a documentação do
-OpenTUI em `references/bun/opentui/`.
+A skill `termfy-tui` traz o guia de design completo e os padrões de Bubble
+Tea em `skills/termfy-tui/references/go/guide.md`.

@@ -10,11 +10,9 @@ argumentos e opções, ou para mudar o formato de saída e os códigos de saída
 
 ## Linguagem do projeto
 
-Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
-`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
-pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
-traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
-existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+Confirme `stack = "go"` em `termfy.toml` ou `go.mod` na raiz do projeto.
+Abra `references/go/guide.md` antes de editar: ele traz os caminhos, as APIs
+e os comandos do kit em Go (`termfy-starter-kit-go` + `promovaweb/go-sdk`).
 
 ## Leia antes
 
@@ -55,7 +53,11 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
    aparece neles sem trabalho extra. `doctor` confere o ambiente; se o
    command novo depender de algo do ambiente (binário externo, pasta),
    acrescente a verificação no command `doctor`.
-8. O parâmetro `--skill` continua imprimindo toda a documentação embutida.
+8. Option ou command que cria algo para usar depois grava no banco pelo
+   repositório, nunca num arquivo solto. O que é preferência vira setting. A
+   tabela de escolha está em `../termfy/references/stacks.md`; se a spec não
+   diz o que guardar, volte à `termfy-spec`.
+9. O parâmetro `--skill` continua imprimindo toda a documentação embutida.
    Se o comando novo merecer explicação além da referência gerada, escreva
    em `docs/cli.md`; o texto entra no binário no próximo build. O topic
    `--skill reference` devolve só a referência gerada do registry.

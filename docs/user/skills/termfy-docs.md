@@ -3,16 +3,16 @@
 A `termfy-docs` melhora a documentação embutida do binário, a pasta
 `docs/` que entra no executável e sai por `--skill`, pela tool MCP `skill`
 e pela resource `<bin>://skill`. Ela confere a cobertura contra o registry
-com `bun run docs:check`, relê tudo como um agente que só tem o binário e
+com `make docs-check`, relê tudo como um agente que só tem o binário e
 regenera `docs/opencli.json` quando o registry muda. No fim, você tem
-`docs:check` verde, exemplos que rodam de verdade e uma leitura completa do
+`docs-check` verde, exemplos que rodam de verdade e uma leitura completa do
 `--skill` sem ponto onde o agente trave.
 
 ## Quando usar
 
 Use esta skill nestas situações:
 
-- `bun run docs:check` falhou depois que o command `orders list` entrou no
+- `make docs-check` falhou depois que o command `orders list` entrou no
   registry;
 - a entrega da spec 0002 criou a tool `orders_list` e a screen `orders`.
   Mas `docs/` ainda não fala delas;
@@ -30,7 +30,7 @@ existe no registry.
 
 Para corrigir uma falha de cobertura:
 
-> Use a skill termfy-docs para fazer o `docs:check` passar depois do
+> Use a skill termfy-docs para fazer o `docs-check` passar depois do
 > command `orders list` e da tool `orders_list`.
 
 Para revisar a leitura como agente:
@@ -45,25 +45,25 @@ Para cumprir as tarefas da spec:
 
 ## O que a skill faz
 
-1. Roda `git status --short`, `bun run docs:check` e `bun run opencli:check`
+1. Roda `git status --short`, `make docs-check` e `make opencli-check`
    para saber o ponto de partida.
-2. Lê `bun run dev -- --skill` do começo ao fim e anota onde um agente
+2. Lê `go run . --skill` do começo ao fim e anota onde um agente
    travaria: conceito sem explicação, command sem exemplo, exit code sem
    causa, key sem padrão.
-3. Corrige primeiro as faltas do `docs:check`. Cada entrada do registry
-  ganha linha na tabela da seção certa, com um parágrafo de explicação
-  quando introduzir um conceito novo.
+3. Corrige primeiro as faltas do `docs-check`. Cada entrada do registry
+   ganha linha na tabela da seção certa, com um parágrafo de explicação
+   quando introduzir um conceito novo.
 4. Reescreve as seções fracas seguindo a forma de cada seção (o que é,
    exemplo, tabela, falhas, como estender). Prefere cortar a inflar.
-5. Roda `bun run opencli` se o registry mudou e repete `bun run docs:check`.
-6. Relê `bun run dev -- --skill <topic>` de cada topic alterado, por
-   exemplo `bun run dev -- --skill cli`.
-7. Roda `bun run validate`.
+5. Roda `make opencli` se o registry mudou e repete `make docs-check`.
+6. Relê `go run . --skill <topic>` de cada topic alterado, por
+   exemplo `go run . --skill cli`.
+7. Roda `make validate`.
 8. Marca `[x]` nos itens `#termfy-docs` concluídos da spec aberta.
 
 ## Exemplo
 
-Depois da spec 0002, o `docs:check` aponta o que falta:
+Depois da spec 0002, o `docs-check` aponta o que falta:
 
 ```text
 ✗ docs/cli.md does not mention command "orders"
@@ -93,14 +93,14 @@ Sem `shop.token`, sai com 4 (`CREDENTIALS`). Falha de rede ou resposta
 inesperada da API sai com 5 (`NETWORK_OR_API`).
 ````
 
-O texto usa `{{bin}}` no lugar de `mycli`. O binário e o `docs:check`
-trocam o placeholder pelo nome real, então `bun run init` não precisa
+O texto usa `{{bin}}` no lugar de `mycli`. O binário e o `docs-check`
+trocam o placeholder pelo nome real, então `go run ./tools/init` não precisa
 editar `docs/`. A lista exata de options não entra à mão: ela vem de
 `--skill reference`, gerada do registry.
 
 Na mesma passada, `docs/mcp.md` ganha `orders_list` na tabela de tools e
 `docs/tui.md` ganha a screen `orders` com suas teclas. Como o registry
-mudou, a skill roda `bun run opencli`. O `docs:check` termina com:
+mudou, a skill roda `make opencli`. O `docs-check` termina com:
 
 ```text
 ✓ docs/ covers every command, screen, tool, resource, prompt, setting and exit code
@@ -113,18 +113,18 @@ mudou, a skill roda `bun run opencli`. O `docs:check` termina com:
   fonte que envelhece a cada mudança.
 - **Toda entrada tem menção.** Command, screen, tool, resource, prompt e key
   de configuração aparecem na tabela da seção certa. É o que o
-  `docs:check` confere.
+  `docs-check` confere.
 - **Cada seção responde a uma pergunta.** O que é, como entrar, o que sai, o
   que pode falhar e com qual exit code. Essas informações orientam você e o
   agente durante o uso do binário.
 - **Exemplos executáveis.** Cada exemplo começa pelo nome do binário, cabe
   em uma linha e precisa funcionar para orientar a execução pelo agente.
 - **Placeholders no lugar de nomes.** `{{bin}}`, `{{title}}`, `{{version}}`
-  e `{{BIN}}` mantêm `docs/` válido depois do `bun run init`.
+  e `{{BIN}}` mantêm `docs/` válido depois do `go run ./tools/init`.
 - **Código em inglês, prosa no idioma do projeto.** Nomes de commands, keys
   e campos aparecem como no código, para o agente copiar sem traduzir.
 - **`opencli.json` não se edita à mão.** Ele é regenerado com
-  `bun run opencli` a cada mudança do registry.
+  `make opencli` a cada mudança do registry.
 - **`docs/` fala do binário.** O framework e as skills ficam no guia do
   Termfy, para o executável carregar apenas as instruções de uso do binário.
 - **Texto por tópico.** Um topic acima de 200 linhas deve ser dividido ou

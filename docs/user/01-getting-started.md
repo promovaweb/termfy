@@ -8,20 +8,17 @@ com a identidade certa, porque todo o resto parte dele.
 
 ## Antes de começar
 
-- Bun 1.4.4 ou superior. Para instalar:
-  `curl -fsSL https://bun.sh/install | bash`.
-- Para o kit em Go, troque o Bun pelo Go 1.27 ou superior. As diferenças estão
-  em [Se o seu projeto for em Go](#se-o-seu-projeto-for-em-go).
+- Go 1.27 ou superior.
 - Git e acesso de leitura aos repositórios `promovaweb/termfy` e
-  `promovaweb/termfy-starter-kit-bun`.
+  `promovaweb/termfy-starter-kit-go`.
 - Um terminal com cores de 24 bits para a TUI. A CLI e o MCP funcionam em
   qualquer terminal ou pipe.
-- Um agente de código (Claude Code, Codex ou OpenCode, por exemplo) que
+- Um agente de código (Claude Code, Codex, Antigravity ou OpenCode, por exemplo) que
   você abre na pasta do projeto.
 
 ## 1. Crie o repositório pelo template
 
-No GitHub, abra `promovaweb/termfy-starter-kit-bun` e clique em
+No GitHub, abra `promovaweb/termfy-starter-kit-go` e clique em
 **Use this template**. Dê ao repositório novo o nome `mycli` e clone-o:
 
 ```bash
@@ -30,7 +27,7 @@ cd mycli
 ```
 
 O template já traz as 19 skills do Termfy em `.agents/skills/`. Você não
-precisa instalar nada além do Bun para continuar.
+precisa instalar nada além do Go para continuar.
 
 ## 2. Peça o setup ao agente
 
@@ -48,27 +45,28 @@ A skill confirma os campos que faltarem e executa estes passos:
 
 | Passo | Comando que o agente roda | Para que serve |
 | --- | --- | --- |
-| dependências | `bun install` | instala OpenTUI, SDK do MCP e Zod |
-| identidade | `bun run init -- --name mycli ...` | troca o nome do binário em `package.json`, `README.md`, `AGENTS.md`, `.env.example` e nos workflows |
-| skills | `bun run skills:check` | confere se as 19 skills do Termfy estão instaladas |
-| descrição OpenCLI | `bun run opencli` | regenera `docs/opencli.json` com o nome novo |
-| validação | `bun run validate` | roda typecheck, testes, checagens da documentação e o build |
+| dependências | `go mod download` | baixa Bubble Tea, Cobra, SDK do MCP e `promovaweb/go-sdk` |
+| identidade | `go run ./tools/init --name mycli ...` | troca o nome do binário em `termfy.toml`, `go.mod`, `README.md`, `AGENTS.md`, `.env.example` e nos workflows |
+| skills | `make skills-check` | confere se as 19 skills do Termfy estão instaladas |
+| descrição OpenCLI | `make opencli` | regenera `docs/opencli.json` com o nome novo |
+| validação | `make validate` | roda formatação, `go vet`, testes, checagens da documentação e o build |
 | README | edição do arquivo | troca a abertura do template pelo propósito do `mycli` |
 
 A saída do `init` mostra cada arquivo alterado:
 
 ```text
-✓ package.json: termfy → mycli
+✓ termfy.toml: termfy → mycli
+✓ go.mod
 ✓ .env.example
 ✓ README.md
 ✓ AGENTS.md
 ✓ CHANGELOG.md: history started at 0.1.0
 
-Done. Check with: bun run dev -- --version && bun run dev -- --help
-Then run: bun run validate
+Done. Check with: go run . --version && go run . --help
+Then run: make validate
 ```
 
-O nome que você escolheu no `package.json` também define a pasta
+O nome que você escolheu no `termfy.toml` também define a pasta
 `~/.mycli/`, onde ficam preferências e segredos. Define também as
 variáveis de ambiente `MYCLI_HOME` e `MYCLI_MASTER_KEY` e o prefixo
 `mycli://` das URIs que o servidor MCP publica. Por isso o nome aceita só
@@ -87,11 +85,11 @@ sobre o propósito do binário. Antes, confira o que o setup entregou.
 
 ## 3. Confira os modos
 
-Durante o desenvolvimento, você roda o binário com `bun run dev --`
+Durante o desenvolvimento, você roda o binário com `go run .`
 seguido dos argumentos. Comece pela versão:
 
 ```bash
-bun run dev -- --version
+go run . --version
 ```
 
 ```text
@@ -138,7 +136,7 @@ Scripts e agentes leem a saída com `--json`. Todo command devolve o mesmo
 envelope, com `ok`, `command` e `data`:
 
 ```bash
-bun run dev -- about --json
+go run . about --json
 ```
 
 ```json
@@ -163,7 +161,7 @@ Quando algo falha, o envelope troca `data` por `error`. O exit code do
 processo é o mesmo de `error.code`:
 
 ```bash
-bun run dev -- config get nope.key --json
+go run . config get nope.key --json
 ```
 
 ```json
@@ -186,11 +184,11 @@ bun run dev -- config get nope.key --json
 O `doctor` confere o ambiente sem alterar arquivos:
 
 ```bash
-bun run dev -- doctor
+go run . doctor
 ```
 
 ```text
-✓ bun: 1.4.4; minimum 1.4.4
+✓ go: go1.27
 ! stdin: Not a TTY
 ! stdout: Not a TTY
 ! directory: Not created
@@ -207,9 +205,9 @@ binário só a cria quando precisa gravar algo. Faça o teste: grave uma
 preferência e guarde uma credencial.
 
 ```bash
-bun run dev -- config set tui.theme day
-printf 'shp_live_1234567890abcdef' | bun run dev -- credentials set shop.token --stdin
-bun run dev -- credentials get shop.token
+go run . config set tui.theme day
+printf 'shp_live_1234567890abcdef' | go run . credentials set shop.token --stdin
+go run . credentials get shop.token
 ```
 
 ```text
@@ -231,7 +229,7 @@ o cofre.
 Para ver o que um agente encontra quando se conecta ao binário:
 
 ```bash
-bun run dev -- mcp --list
+go run . mcp --list
 ```
 
 ```text
@@ -265,12 +263,12 @@ cada comando. O capítulo [MCP](05-mcp.md) mostra como acrescentar tools.
 Por último, abra a interface num terminal interativo:
 
 ```bash
-bun run dev
+go run .
 ```
 
 ```text
 
-   ▌ My CLI  v0.1.0                                                         linux-x64 · Bun 1.4.4
+   ▌ My CLI  v0.1.0                                                         linux-x64 · Go 1.27
 
    1 ⌂ Overview    2 ⚙ Settings    3 ◈ Credentials    4 ≡ Docs    5 ℹ About
    ━━━━━━━━━━━━
@@ -279,7 +277,7 @@ bun run dev
    ╭───────────────────────────────────────────╮    ╭───────────────────────────────────────────╮
    │                                           │    │                                           │
    │  Binary     mycli v0.1.0                  │    │  Settings     • defaults                  │
-   │  Runtime    Bun 1.4.4                     │    │  Vault        • empty                     │
+   │  Runtime    Go 1.27                       │    │  Vault        • empty                     │
    │  Platform   linux-x64                     │    │  Master key   not created                 │
    │                                           │    │                                           │
    ╰───────────────────────────────────────────╯    ╰───────────────────────────────────────────╯
@@ -310,16 +308,17 @@ com `8` (NO_TTY).
 
 | Arquivo | O que mudou |
 | --- | --- |
-| `package.json` | `name`, `bin` e o bloco `termfy` com `mycli`; versão `0.1.0` |
+| `termfy.toml` | `bin`, `title`, `description`, `author` e versão `0.1.0` |
+| `go.mod` | módulo Go atualizado para o repositório do projeto |
 | `CHANGELOG.md` | histórico novo, começando em `0.1.0` |
 | `README.md` | título `My CLI`, abertura com o propósito e exemplos com `mycli` |
 | `AGENTS.md` | apresenta o repositório como o binário `mycli`; as skills seguem com os nomes `termfy-*` |
 | `.env.example` | variáveis `MYCLI_HOME` e `MYCLI_MASTER_KEY` |
 | `docs/opencli.json` | descrição OpenCLI regenerada com o nome novo |
 
-O código em `src/` não mudou. Ele lê o nome, o título e a versão do
-`package.json` quando roda, por isso o `--help`, a TUI e o MCP já mostram
-`mycli` sem que você edite nenhum arquivo de código.
+O código em `internal/` não mudou. Ele lê o nome, o título e a versão do
+`termfy.toml` embutido quando roda, por isso o `--help`, a TUI e o MCP já
+mostram `mycli` sem que você edite nenhum arquivo de código.
 
 ## Manter as skills atualizadas
 
@@ -329,18 +328,18 @@ que já existe, peça:
 > Use termfy-init no modo de manutenção para atualizar as skills do Termfy
 > deste projeto e conferir a compatibilidade com o starter kit.
 
-O agente roda `bun run skills:update`, confere o `skills-lock.json` e os
-links dos agentes e roda `bun run skills:check`. Nesse modo, a skill
+O agente roda `make skills-update`, confere o `skills-lock.json` e os
+links dos agentes e roda `make skills-check`. Nesse modo, a skill
 preserva o nome do produto, o `CLISPEC.md` e as specs.
 
 ## Se algo der errado
 
 | Sintoma | Causa provável | O que fazer |
 | --- | --- | --- |
-| `bun: command not found` | Bun não instalado ou fora do `PATH` | instale com `curl -fsSL https://bun.sh/install \| bash` e abra um terminal novo |
+| `go: command not found` | Go não instalado ou fora do `PATH` | instale Go 1.27 ou superior e abra um terminal novo |
 | `init` termina com exit code `2` | nome fora da regra | use só letras minúsculas, números e hífen, começando por letra |
-| `bun run dev` imprime a ajuda e sai com `2` | o terminal não é interativo | abra a TUI num terminal de verdade; num pipe, use os commands da CLI |
-| `skills:check` falha | skills ausentes ou alteradas | peça ao agente: "Use termfy-init no modo de manutenção das skills" |
+| `go run .` imprime a ajuda e sai com `2` | o terminal não é interativo | abra a TUI num terminal de verdade; num pipe, use os commands da CLI |
+| `make skills-check` falha | skills ausentes ou alteradas | peça ao agente: "Use termfy-init no modo de manutenção das skills" |
 
 ## Próximo passo
 
@@ -348,20 +347,3 @@ O esqueleto roda, mas ninguém escreveu ainda o que o `mycli` deve fazer. O
 capítulo [Descrever e especificar](10-describe-and-specify.md) mostra a
 entrevista da `termfy-clispec`, o `CLISPEC.md` que ela grava e a primeira
 spec.
-
-## Se o seu projeto for em Go
-
-O caminho é o mesmo, com o template
-[`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go). O pedido ao agente também não muda:
-a `termfy-init` lê `stack = "go"` em `termfy.toml` e usa os comandos de Go.
-
-| Para | Bun | Go |
-| --- | --- | --- |
-| rodar em desenvolvimento | `bun run dev -- <args>` | `go run . <args>` |
-| dar nome ao projeto | `bun run init -- --name mycli` | `go run ./tools/init --name mycli` |
-| rodar os testes | `bun test` | `make test` |
-| validar tudo | `bun run validate` | `make validate` |
-| gerar o executável | `bun run build` | `make build` |
-
-No kit em Go, nome, título e versão ficam em `termfy.toml`, no lugar do
-`package.json`.

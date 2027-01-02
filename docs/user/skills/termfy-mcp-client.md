@@ -16,8 +16,8 @@ Use esta skill nestas situações:
   no Claude Code;
 - os desenvolvedores precisam da mesma entrada no projeto, num `.mcp.json`
   compartilhado;
-- você está desenvolvendo e quer que o Cursor rode `src/main.ts` direto,
-  sem compilar a cada mudança;
+- você está desenvolvendo e quer que o Cursor rode o binário local de
+  `dist/mycli` ou `go run -C <projeto> . mcp` direto;
 - o cliente mostra o servidor `mycli` com erro, timeout ou sem tools.
 
 Não use para criar ou alterar tools, resources e prompts: isso é da
@@ -36,7 +36,7 @@ Para um binário publicado:
 Para desenvolvimento local:
 
 > Use a skill termfy-mcp-client para ligar o mycli em desenvolvimento ao
-> Cursor, rodando `src/main.ts` com Bun.
+> Cursor, rodando com `go run`.
 
 Para diagnosticar uma falha:
 
@@ -48,8 +48,9 @@ Para diagnosticar uma falha:
 1. Identifica o cliente, a versão instalada e o escopo (usuário ou
    projeto). Lê o arquivo de configuração existente antes de escrever.
 2. Localiza o executável e roda `mycli --version`. Em desenvolvimento, roda
-   `bun run src/main.ts --version` na raiz do projeto e anota o caminho
-   absoluto do Bun e do entry point.
+   `go run . --version` na raiz do projeto (ou compila `dist/mycli` com
+   `make build`) e anota o caminho absoluto do `go` e do diretório do
+   repositório.
 3. Roda `mycli mcp --list` e confere a presença de `skill`. Roda também
    `mycli doctor` para conferir a configuração e o acesso ao cofre. Avisos
    de stdin e stdout sem TTY são esperados nesse cenário.
@@ -59,9 +60,9 @@ Para diagnosticar uma falha:
 5. Valida o JSON ou o TOML, revisa o diff e recarrega a conexão ou reinicia
    o cliente.
 6. Roda `npx @modelcontextprotocol/inspector mycli mcp` (ou
-   `npx @modelcontextprotocol/inspector bun run src/main.ts mcp` em
-   desenvolvimento). Seleciona stdio, conecta, lista as tools e chama
-   `skill` com `{"topic":"cli"}`.
+   `npx @modelcontextprotocol/inspector go run . mcp` em desenvolvimento).
+   Seleciona stdio, conecta, lista as tools e chama `skill` com
+   `{"topic":"cli"}`.
 7. No cliente configurado, envia o primeiro prompt de teste e confere no
    histórico que a tool `skill` foi chamada.
 
@@ -90,9 +91,9 @@ O comando grava esta entrada em `.mcp.json`, na raiz do projeto:
 ```
 
 Repare no que não está ali: nenhum `shop.token`, nenhuma master key, nenhum
-`env` com segredo. O servidor lê o token do cofre com `getCredential()`.
-Antes, você grava a credencial pela CLI, com o mesmo usuário que roda o
-cliente:
+`env` com segredo. O servidor lê o token do cofre com
+`config.GetCredential()`. Antes, você grava a credencial pela CLI, com o
+mesmo usuário que roda o cliente:
 
 ```bash
 mycli credentials set shop.token
@@ -107,15 +108,15 @@ command = "/usr/local/bin/mycli"
 args = ["mcp"]
 ```
 
-Em desenvolvimento, sem compilar, o Cursor recebe o Bun e o entry point
-como caminhos absolutos em `.cursor/mcp.json`:
+Em desenvolvimento, sem compilar, o Cursor recebe o `go` e o diretório do
+projeto com `-C` como caminhos absolutos em `.cursor/mcp.json`:
 
 ```json
 {
   "mcpServers": {
     "mycli": {
-      "command": "/home/ana/.bun/bin/bun",
-      "args": ["run", "/home/ana/mycli/src/main.ts", "mcp"]
+      "command": "/usr/local/go/bin/go",
+      "args": ["run", "-C", "/home/ana/mycli", ".", "mcp"]
     }
   }
 }
@@ -137,7 +138,7 @@ texto do agente, sem chamada de tool, não confirma nada.
   outras preferências do arquivo ficam intactos.
 - **Caminho absoluto quando o `PATH` falha.** Aplicativos gráficos podem
   herdar um `PATH` diferente do shell. Command e arguments vão em campos
-  separados, não numa string só como `bun run src/main.ts mcp`.
+  separados, não numa string só como `go run . mcp`.
 - **`mcp` como argument, sem `--json` nem `--list`.** No processo
   persistente, stdout pertence ao JSON-RPC. `mcp --list` imprime o catálogo
   e termina, então o cliente perderia o servidor.

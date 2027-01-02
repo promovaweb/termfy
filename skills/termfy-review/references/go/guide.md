@@ -95,7 +95,7 @@ Siga o valor desde `config.GetCredential`. Apenas citar `config.Mask` não
 comprova ausência do segredo.
 
 ```bash
-rg -n 'GetCredential|ReadVault|ReadSecret|reveal|Mask\(' internal
+rg -n 'GetCredential|DecryptWithAAD|DataDB|reveal|Mask\(' internal
 rg -n 'fmt\.Print|log\.Print|os\.Stdout|os\.Stderr|StructuredContent|TextContent' internal
 rg -n 'credentials|reveal|Mask|mustNotContain|stderr|stdout' internal --glob '*_test.go'
 ```

@@ -10,9 +10,13 @@ Dentro do código do binário, numa pasta `db`: o módulo de abertura do banco
 ordem e uma migration por arquivo (`0001-create-orders`,
 `0002-add-orders-status`) e um repositório por tabela (`orders`).
 
-O banco fica em `~/.<bin>/data.db`. `PRAGMA user_version` guarda a versão
-aplicada. Ao abrir, a função de abertura aplica as migrations com versão
-maior que a atual, cada uma na sua transação.
+O banco fica em `~/.<bin>/data.db`. Ao abrir, a função de abertura aplica as
+migrations que faltam, cada uma na sua transação. A versão aplicada fica em:
+
+- banco pronto no kit: tabela `schema_migrations`, com uma série para o kit e outra para
+  o projeto. As duas começam em 1 e não disputam número, então atualizar o
+  kit não muda a contagem das suas tabelas.
+- banco opcional: `PRAGMA user_version`, com uma série só.
 
 ## Forma de uma migration
 
@@ -29,8 +33,8 @@ CREATE TABLE orders (
 CREATE INDEX orders_created_at ON orders (created_at);
 ```
 
-Com `version` 1 e `name` `create_orders`. O registro importa cada
-migration e passa a lista, em ordem, pela conferência de sequência.
+Com `version` 1 e `name` `create_orders`. A lista passa, em ordem,
+pela conferência de sequência.
 
 ## Regras
 
@@ -48,7 +52,7 @@ migration e passa a lista, em ordem, pela conferência de sequência.
     copie os dados, apague a antiga e renomeie, tudo na mesma migration.
 - Antes de publicar, uma migration ainda não lançada pode ser corrigida.
   Depois da release, nunca.
-- Import estático no registro. O build embute os arquivos no executável;
+- O build embute os arquivos no executável;
   ler `.sql` do disco quebra o binário instalado.
 - Sem dados de exemplo nas migrations. Dados iniciais que o binário precisa
   para funcionar entram como migration própria e explícita.
@@ -79,19 +83,20 @@ sem spec aberta que a mude, é divergência a corrigir antes de fechar.
 ## Backup antes de migrar
 
 Não há rollback. Quando o banco já tem schema e há migrations pendentes, a
-migração copia o arquivo com `VACUUM INTO` para
-`data.db.v<versão anterior>.bak` antes de aplicar. Para voltar, a pessoa
+migração copia o arquivo com `VACUUM INTO` para um `.bak` ao lado antes de
+aplicar. Para voltar, a pessoa
 fecha o binário e substitui `data.db` pelo backup.
 
 ## Banco mais novo que o binário
 
-Se `user_version` for maior que a última versão conhecida, a migração
-recusa com exit code 3 e pede para atualizar o binário. Isso impede que uma
+Se a versão gravada for maior que a última conhecida, a migração recusa com exit code 3 e pede para atualizar o binário. Isso impede que uma
 versão antiga grave sobre um schema que ela não conhece.
 
 ## `db status` e `db migrate`
 
-Opcionais, quando a spec pede. `db status` abre o banco sem aplicar nada e
+Já vêm no kit que traz o banco pronto; no banco opcional, entram quando a
+spec pede.
+`db status` abre o banco sem aplicar nada e
 mostra arquivo, versão atual, última versão e pendentes. `db migrate`
 aplica as pendentes. Os dois aceitam `--json`.
 
@@ -99,6 +104,6 @@ aplica as pendentes. Os dois aceitam `--json`.
 
 - Banco `:memory:` do zero chega à última versão.
 - Rodar a migração de novo não muda nada.
-- `user_version` maior que a última versão é recusado.
+- Versão gravada maior que a última conhecida é recusada.
 - Com dados na versão anterior, a migration nova preserva as linhas
   (insira na versão N-1, aplique a N e confira).

@@ -1,13 +1,12 @@
 # Skills do Termfy
 
-Dezenove skills cobrem o ciclo de um binário derivado do starter kit, da
-frase da pessoa à release. Cada pasta tem `SKILL.md` (instruções) e
-`references/` (material de apoio). O `SKILL.md` e as referências da raiz de
-`references/` valem para toda linguagem; o que é próprio de uma linguagem
-fica em `references/<stack>/guide.md` e nos arquivos vizinhos, hoje só em
-`references/bun/`. A documentação oficial copiada (OpenTUI, OpenCLI, MCP
-TypeScript SDK e especificação MCP) fica em pastas marcadas com
-`.terceiros`.
+Dezenove skills cobrem o ciclo de um binário derivado do starter kit em Go
+(`promovaweb/termfy-starter-kit-go` + `promovaweb/go-sdk`), da frase da pessoa à
+release. Cada pasta tem `SKILL.md` (instruções) e `references/` (material de
+apoio). O `SKILL.md` e as referências da raiz de `references/` descrevem o
+contrato comum; o que é próprio de Go fica em `references/go/guide.md` e nos
+arquivos vizinhos. A documentação oficial copiada (OpenCLI e especificação MCP)
+fica em pastas marcadas com `.terceiros`.
 
 ## Para que serve cada uma e como funciona
 
@@ -21,7 +20,7 @@ TypeScript SDK e especificação MCP) fica em pastas marcadas com
 | [`termfy-api-import`](termfy-api-import/SKILL.md) | transformar a documentação de uma API em CLI | lê OpenAPI, Postman, página ou texto, propõe commands por recurso, tools, settings e credenciais, e grava na seção Surface de uma spec para `termfy-api` e `termfy-command-set` implementarem |
 | [`termfy-config`](termfy-config/SKILL.md) | settings e credenciais | declara keys no schema de settings, consome credenciais pela leitura do cofre, cuida da master key e da rotação |
 | [`termfy-api`](termfy-api/SKILL.md) | integrar um serviço externo | cria o client HTTP com timeout, retries limitados, token do cofre e base URL tipada; testa contra um servidor HTTP local |
-| [`termfy-database`](termfy-database/SKILL.md) | guardar dados entre execuções, só quando a pessoa pede | SQLite em `~/.<bin>/data.db` com o driver da linguagem, migrations embutidas no binário, repositórios usados por CLI, MCP e TUI e testes com banco em memória |
+| [`termfy-database`](termfy-database/SKILL.md) | criar as tabelas do sistema: registros, cache, filas e histórico | SQLite em `~/.<bin>/data.db` com o driver da linguagem, migrations embutidas no binário, repositórios usados por CLI, MCP e TUI e testes com banco em memória |
 | [`termfy-cli`](termfy-cli/SKILL.md) | criar e alterar commands | copia o stub, preenche o registry, implementa `run`, registra, testa em subprocesso, regenera o OpenCLI e marca as tarefas da spec aberta |
 | [`termfy-command-set`](termfy-command-set/SKILL.md) | gerar uma família `recurso verbo` de uma vez | commands, tools MCP espelhadas e screen de lista e detalhe a partir da entrada da spec, com funções compartilhadas e testes nos quatro modos |
 | [`termfy-mcp`](termfy-mcp/SKILL.md) | expor tools, resources e prompts | usa receitas tipadas, schemas de entrada e saída, paginação, cancelamento e tratamento de erros; confere catálogo e testa com o `Client` em memória e por stdio |
@@ -46,8 +45,8 @@ O guia do framework tem um capítulo só sobre isso
    quando propósito, públicos ou limites mudarem.
 4. `termfy-spec` a cada evolução, com uma spec em `specs/`;
    `termfy-api-import` quando o ponto de partida é a documentação de uma API.
-5. `termfy-config`, `termfy-api`, `termfy-database` (só quando a spec pede
-   armazenamento), `termfy-cli` ou `termfy-command-set`, `termfy-mcp` e
+5. `termfy-config`, `termfy-api`, `termfy-database` (quando a spec guarda
+   dados), `termfy-cli` ou `termfy-command-set`, `termfy-mcp` e
    `termfy-tui`, uma entrega por vez, com `termfy-test` cobrindo cada uma.
 6. `termfy-review` e `termfy-docs` ao fechar a spec; com todos os itens
    marcados, a `termfy-spec` aplica a Surface ao `CLISPEC.md` e marca a
@@ -73,12 +72,11 @@ guide. As skills pequenas (`termfy`, `termfy-clispec`, `termfy-spec`,
 apontam para a tabela de comandos por linguagem em
 [`termfy/references/stacks.md`](termfy/references/stacks.md).
 
-As linguagens aceitas são `bun` e `go`. Caminhos citados apontam para o
-starter kit da linguagem, onde a skill é executada.
+A linguagem aceita é `go`. Caminhos citados apontam para o
+starter kit em Go, onde a skill é executada.
 `bun run skills:validate` confere estrutura, links e a ausência de termos de
-linguagem nos arquivos comuns; `bun run skills:check-paths` confere os
-caminhos dos arquivos comuns e de `references/bun/` contra o
-`termfy-starter-kit-bun` e os de `references/go/` contra o
+stack nos arquivos comuns; `bun run skills:check-paths` confere os
+caminhos dos arquivos comuns, de `stacks.md` e de `references/go/` contra o
 `termfy-starter-kit-go`.
 
 ## Instalação

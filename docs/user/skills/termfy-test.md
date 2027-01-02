@@ -1,11 +1,11 @@
 # termfy-test
 
-A `termfy-test` escreve e mantém os testes Bun do binário a partir dos
-itens de `## Tests` da spec aberta. Ela cobre os modos do binário (CLI em
-subprocesso, MCP por stdio com o SDK real, TUI por frame) e a configuração.
-No fim, você tem cada item de aceite ligado a pelo menos um teste verde,
-`bun run typecheck` e `bun test` passando e os itens cobertos marcados com
-`[x]` na spec.
+A `termfy-test` escreve e mantém os testes Go (`*_test.go`) do binário a
+partir dos itens de `## Tests` da spec aberta. Ela cobre os modos do
+binário (CLI em subprocesso, MCP por stdio e em memória com o SDK real, TUI
+por frame e servidor web por HTTP) e a configuração. No fim, você tem cada
+item de aceite ligado a pelo menos um teste verde, `make vet`, `make fmt` e
+`make test` passando e os itens cobertos marcados com `[x]` na spec.
 
 ## Quando usar
 
@@ -24,7 +24,7 @@ passa primeiro pela [termfy-spec](termfy-spec.md). Para auditar se os
 testes existentes provam a entrega, use a
 [termfy-review](termfy-review.md), que relata sem editar. Os testes das
 tabelas SQLite saem da [termfy-database](termfy-database.md), que já
-traz o stub `template/db/example-test.ts`.
+traz o stub `template/db/repository_test.go`.
 
 ## Como pedir
 
@@ -51,12 +51,15 @@ Para atualizar depois de uma mudança de contrato:
 2. Relaciona cada item de `## Tests` a pelo menos um teste. Para cada
    comportamento alterado, escolhe os casos de sucesso, falha e limite que
    se aplicam (command, tool, screen ou configuração).
-3. Escreve os testes no arquivo da área: `tests/cli.test.ts`,
-   `tests/mcp.test.ts`, `tests/tui.test.ts` ou `tests/config.test.ts`. Para
-   uma correção, reproduz a falha antes com uma assertion observável.
-4. Roda o arquivo alterado, por exemplo `bun test tests/cli.test.ts`.
-   Depois roda `bun run typecheck` e `bun test`.
-5. Roda `bun run validate` e separa falha da entrega de problema que já
+3. Escreve os testes no pacote da área: `internal/cli/commands/cli_test.go`,
+   `internal/mcpserver/mcpserver_test.go`,
+   `internal/mcpserver/integration_test.go`, `internal/tui/shell_test.go`,
+   `internal/config/config_test.go` ou `internal/server/server_test.go`.
+   Para uma correção, reproduz a falha antes com uma assertion observável.
+4. Roda o pacote alterado, por exemplo
+   `go test -v ./internal/cli/commands/...`. Depois roda `make vet`,
+   `make fmt` e `make test`.
+5. Roda `make validate` e separa falha da entrega de problema que já
    existia antes.
 6. Com a entrega concluída e os testes verdes, troca `[ ]` por `[x]` na
    tarefa e nos itens de `## Tests` cobertos, no arquivo da spec.
@@ -71,58 +74,60 @@ A spec 0002 tem este item de aceite:
 - [ ] `mycli orders list --json` sem `shop.token` sai com 4 e envelope de erro.
 ```
 
-A skill escreve o teste em `tests/cli.test.ts`, no modelo de subprocesso.
-`HOME_VARIABLE` aponta para uma pasta temporária, então o cofre real da
-máquina fica fora do teste:
+A skill escreve o teste em `internal/cli/commands/cli_test.go`, no modelo
+de subprocesso. `config.HomeVariable()` aponta para `t.TempDir()`, então o
+cofre real da máquina fica fora do teste:
 
-```ts
-/** Runs orders list without a stored token in an isolated subprocess. */
-import { test, expect } from "bun:test";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { HOME_VARIABLE, MASTER_KEY_VARIABLE } from "../src/config/paths.ts";
-import { ExitCode } from "../src/app/exit-codes.ts";
-import { manifest } from "../src/app/manifest.ts";
-
-test("orders list without shop.token exits with CREDENTIALS", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "mycli-cli-"));
-  const env = { ...process.env, [HOME_VARIABLE]: directory, NO_COLOR: "1" };
-  delete env[MASTER_KEY_VARIABLE];
-  const child = Bun.spawn([process.execPath, "run", "src/main.ts", "orders", "list", "--json"], {
-    cwd: join(import.meta.dir, ".."), env,
-    stdin: "ignore", stdout: "pipe", stderr: "pipe",
-  });
-  const timeout = setTimeout(() => child.kill(), 4000);
-  try {
-    const [stdout, code] = await Promise.all([new Response(child.stdout).text(), child.exited]);
-    expect(code).toBe(ExitCode.CREDENTIALS);
-    const result = JSON.parse(stdout);
-    expect(result.ok).toBe(false);
-    expect(result.command).toBe(`${manifest.bin} orders list`);
-    expect(result.error.name).toBe("CREDENTIALS");
-  } finally {
-    clearTimeout(timeout);
-    child.kill();
-    await child.exited;
-    rmSync(directory, { recursive: true, force: true });
-  }
-});
+```go
+func TestOrdersListWithoutShopToken(t *testing.T) {
+    bin := buildTestBinary(t)
+    home := t.TempDir()
+    cmd := exec.Command(bin, "orders", "list", "--json")
+    cmd.Env = append(cleanEnv(config.MasterKeyVariable()),
+        config.HomeVariable()+"="+home,
+        "NO_COLOR=1",
+    )
+    out, err := cmd.Output()
+    var exitErr *exec.ExitError
+    if !errors.As(err, &exitErr) || exitErr.ExitCode() != int(app.ExitCredentials) {
+        t.Fatalf("expected exit %d, got err=%v", app.ExitCredentials, err)
+    }
+    var result struct {
+        OK      bool   `json:"ok"`
+        Command string `json:"command"`
+        Error   struct {
+            Name string `json:"name"`
+        } `json:"error"`
+    }
+    if err := json.Unmarshal(out, &result); err != nil {
+        t.Fatal(err)
+    }
+    if result.OK || result.Command != app.GetManifest().Bin+" orders list" || result.Error.Name != "CREDENTIALS" {
+        t.Fatalf("unexpected envelope: %+v", result)
+    }
+}
 ```
 
-Para a tool, o teste usa `Client` e `StdioClientTransport` do SDK. Ele
-conversa com o servidor real por stdio e confere a descoberta:
+Para a tool, o teste usa `mcp.NewClient` com `mcp.NewInMemoryTransports()`
+(para catálogo e schemas) e `&mcp.CommandTransport` contra o binário
+compilado (para stdio):
 
-```ts
-await client.connect(transport);
-const catalog = await client.listTools();
-expect(catalog.tools.some((tool) => tool.name === "orders_list")).toBe(true);
+```go
+session, err := client.Connect(ctx, clientTransport, nil)
+if err != nil {
+    t.Fatal(err)
+}
+defer session.Close()
+catalog, err := session.ListTools(ctx, nil)
+if err != nil || !hasTool(catalog.Tools, "orders_list") {
+    t.Fatalf("orders_list not found: %v", err)
+}
 ```
 
-Para a screen, monta a TUI com `createTestRenderer` e `mountTui`, envia
-a tecla com `mockInput.pressKey`, chama `renderOnce()` e confere um trecho
-de `captureCharFrame()`. O teste não espera a Promise de `mountTui` antes de
-interagir, porque ela só termina quando o renderer é destruído.
+Para a screen, monta a TUI com `tui.NewModel` em modo `Manual: true` pelo
+harness de `internal/tui/harness_test.go`, envia teclas com `h.key(...)`,
+cliques com `h.click(...)` ou `h.clickText(...)` e confere um trecho de
+`h.text()` mais `h.checkGeometry(w, ht)`.
 
 Com os testes verdes, a skill marca o item:
 
@@ -132,14 +137,16 @@ Com os testes verdes, a skill marca o item:
 
 ## Regras que a skill segue
 
-- **Um arquivo por área, em inglês.** Nomes de arquivo, testes, variáveis e
-  mensagens ficam em inglês, como o resto do código do kit.
-- **CLI em subprocesso.** `Bun.spawn` com `src/main.ts`, `HOME_VARIABLE` numa
-  pasta temporária e `NO_COLOR=1`. O teste vê o binário como a pessoa vê,
-  sem cores que atrapalham a comparação.
+- **Um arquivo `*_test.go` por pacote, em inglês.** Nomes de arquivo,
+  testes, variáveis e mensagens ficam em inglês, como o resto do código do
+  kit.
+- **CLI em subprocesso.** Compila o binário em `t.TempDir()` com
+  `CGO_ENABLED=0`, passa `config.HomeVariable()` para outra pasta
+  temporária e `NO_COLOR=1`. O teste vê o binário como a pessoa vê, sem
+  cores que atrapalham a comparação.
 - **Exit code antes da saída.** Cada chamada, inclusive as de preparo, tem o
-  code conferido com `ExitCode`, pois um retorno JSON válido também precisa
-  informar o código previsto pelo contrato.
+  código conferido com `app.ExitCode`, pois um retorno JSON válido também
+  precisa informar o código previsto pelo contrato.
 - **Contrato público, não implementação.** As assertions conferem `data`,
   `text` e o envelope. Copiar a lógica do command no teste só prova que o
   código é igual a ele mesmo.
@@ -147,12 +154,11 @@ Com os testes verdes, a skill marca o item:
   respostas locais controladas. Assim a suíte roda no CI sem cadastro externo.
 - **TUI por trecho.** Um trecho do frame e uma transição bastam. Snapshot
   do frame inteiro quebra a cada ajuste de layout.
-- **Fixtures sintéticas.** `MASTER_KEY_VARIABLE` sai do ambiente do
-  subprocesso. Testes de config e TUI restauram as variáveis no `finally`,
-  para que um teste não contamine o próximo.
-- **Recursos fechados.** Subprocessos, clientes e renderers fecham mesmo
-  quando uma assertion falha. Casos que mudam `process.env` não rodam com
-  `test.concurrent`.
+- **Fixtures sintéticas.** `config.MasterKeyVariable()` sai do ambiente do
+  subprocesso. Testes in-process de config e TUI usam `t.Setenv` (sem
+  `t.Parallel()`), para que um teste não contamine o próximo.
+- **Recursos fechados.** Subprocessos, sessões MCP e bancos fecham com
+  `defer` ou `t.Cleanup` mesmo quando uma assertion falha.
 - **Assertion não enfraquece.** Se o contrato falha, a skill descreve a
   falha. Ela só mexe no código de produção quando o pedido inclui a
   correção.
@@ -163,11 +169,12 @@ Com os testes verdes, a skill marca o item:
 
 No relatório final, a skill lista:
 
-- os arquivos de `tests/` alterados;
+- os arquivos `*_test.go` em `internal/` alterados;
 - os comportamentos cobertos, com o texto da tarefa e dos itens de
   `## Tests` relacionados;
-- os comandos executados (`bun test tests/<área>.test.ts`,
-  `bun run typecheck`, `bun test`, `bun run validate`);
+- os comandos executados (`go test ./internal/<pacote>/...`,
+  `make vet && make fmt`, `make test`, `make test-template`,
+  `make validate`);
 - a quantidade de testes que passaram e falharam;
 - as limitações restantes e os casos que não se aplicam, com o motivo.
 

@@ -42,106 +42,154 @@ Para verbos de gravação:
 
 1. Roda `git status --short` e relaciona cada verbo e cada modo aos itens
    de Tasks e Tests da spec aberta em `specs/`.
-2. Implementa as operações compartilhadas em módulo próprio sob `src/`,
+2. Implementa as operações compartilhadas em pacote próprio sob `internal/`,
    separado dos adaptadores. Se houver HTTP, usa o client da `termfy-api`.
-3. Cria `src/cli/commands/orders.ts` a partir de
-   `template/command/example.ts` e acrescenta o agrupador aos
-   `subcommands` da raiz em `src/cli/commands.ts`.
-4. Cria `src/mcp/tools/orders.ts` a partir de `template/tool/example.ts` e
-   chama `registerOrdersTools` em `registerAll`, no `src/mcp/server.ts`.
-5. Cria `src/tui/screens/orders.ts` a partir de
-   `template/screen/example.ts` e registra a screen em
-   `src/tui/screens/index.ts`. A tela segue o padrão lista e detalhe, com
-   `table`, `stateView`, os diálogos da edição e as ações `n`, `Enter`, `d`
-   e `r`. Se ela puder abrir primeiro, acrescenta `orders` em
-   `tui.initialTab` e em `--tab`.
-6. Escreve os testes: CLI em subprocesso, MCP com `Client` e TUI com
-   `createTestRenderer` e `mountTui`.
+3. Cria `internal/cli/commands/orders.go` a partir de
+   `template/command/example.go` (removendo `//go:build termfytemplate`) e
+   acrescenta o agrupador em `Subcommands` de `Root()`, no
+   `internal/cli/commands/root.go`.
+4. Cria `internal/mcpserver/tools_orders.go` a partir de
+   `template/tool/example.go` e acrescenta o grupo em `buildToolDefs`, no
+   `internal/mcpserver/server.go`.
+5. Cria `internal/tui/screens/orders.go` a partir de
+   `template/screen/example.go` e registra a screen em `All()` e `IDs` de
+   `internal/tui/screens/registry.go`. A tela segue o padrão lista e
+   detalhe, com `tui.Table`, `tui.StateView`, os diálogos da edição e as
+   ações `n`, `Enter`, `d` e `r`. Se ela puder abrir primeiro, acrescenta
+   `orders` em `tui.initialTab` (`internal/config/settings.go`); `--tab` já
+   lê `screens.IDs`.
+6. Escreve os testes nos arquivos `*_test.go` de cada pacote: CLI em
+   subprocesso, MCP com `mcp.NewClient` e TUI com `tui.NewModel` em modo
+   `Manual: true` pelo harness.
 7. Atualiza `docs/cli.md`, `docs/mcp.md` e `docs/tui.md`. Roda
-   `bun run opencli`, `bun test`, `bun run typecheck` e `bun run docs:check`.
-8. Marca `[x]` nos itens testados e roda `bun run validate` no fim.
+   `make opencli`, `make test`, `make vet` e `make docs-check`.
+8. Marca `[x]` nos itens testados e roda `make validate` no fim.
 
 ## Exemplo
 
-A função `listOrders({ limit, status })` vem do client da loja. O command
+A função `api.ListOrders(ctx, input)` vem do client da loja. O command
 `orders list` valida as options e chama a função:
 
-```ts
-import { manifest } from "../../app/manifest.ts";
-import { ExitCode } from "../../app/exit-codes.ts";
-import { error } from "../../app/errors.ts";
-import { table } from "../format.ts";
-import type { Command } from "../registry.ts";
-import { listOrders } from "../../api/shop.ts";
+```go
+package commands
 
-const listCommand: Command = {
-  name: "list",
-  description: "List shop orders.",
-  options: [
-    { name: "--limit", argument: { name: "n" }, default: "10",
-      description: "Maximum number of orders, from 1 to 50. Default 10." },
-    { name: "--status", argument: { name: "status", values: ["open", "paid", "shipped"] },
-      description: "Only orders with this status. Absent means every status." },
-  ],
-  exitCodes: [ExitCode.CONFIG, ExitCode.CREDENTIALS, ExitCode.NETWORK_OR_API],
-  examples: [`${manifest.bin} orders list`, `${manifest.bin} orders list --status open --json`],
-  run: async (ctx) => {
-    const limit = Number(ctx.options.limit ?? 10);
-    if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
-      throw error.usage("--limit must be an integer from 1 to 50.");
+import (
+    "context"
+    "strconv"
+
+    "github.com/promovaweb/termfy-starter-kit-go/internal/api"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/app"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/cli"
+)
+
+func listOrdersCommand() *cli.Command {
+    bin := app.GetManifest().Bin
+    return &cli.Command{
+        Name:        "list",
+        Description: "List shop orders.",
+        Options: []cli.OptionDefinition{
+            {Name: "--limit", Argument: &cli.ArgumentDefinition{Name: "n"}, Default: "10",
+                Description: "Maximum number of orders, from 1 to 50. Default 10."},
+            {Name: "--status", Argument: &cli.ArgumentDefinition{Name: "status", Values: []string{"open", "paid", "shipped"}},
+                Description: "Only orders with this status. Absent means every status."},
+        },
+        ExitCodes: []app.ExitCode{app.ExitConfig, app.ExitCredentials, app.ExitNetworkOrAPI},
+        Examples:  []string{bin + " orders list", bin + " orders list --status open --json"},
+        Run: func(ctx *cli.Context) (cli.Result, error) {
+            limit := 10
+            if ctx.Options.Has("limit") {
+                n, err := strconv.Atoi(ctx.Options.String("limit"))
+                if err != nil || n < 1 || n > 50 {
+                    return cli.Result{}, app.ErrUsage("--limit must be an integer from 1 to 50.", nil)
+                }
+                limit = n
+            }
+            page, err := api.ListOrders(context.Background(), api.ListOrdersInput{
+                Limit:  limit,
+                Status: ctx.Options.String("status"),
+            })
+            if err != nil {
+                return cli.Result{}, err
+            }
+            rows := make([][2]string, len(page.Items))
+            for i, o := range page.Items {
+                rows[i] = [2]string{o.ID, o.Status}
+            }
+            data := map[string]any{"count": len(page.Items), "orders": page.Items, "nextCursor": page.NextCursor}
+            return cli.Result{Data: data, TextFunc: func() string { return cli.Table(rows) }}, nil
+        },
     }
-    const status = typeof ctx.options.status === "string" ? ctx.options.status : undefined;
-    const page = await listOrders({ limit, status });
-    const data = { count: page.items.length, orders: page.items, nextCursor: page.nextCursor };
-    return { data, text: () => table(page.items.map((o) => [o.id, o.status])) };
-  },
-};
+}
 
-export const ordersCommand: Command = {
-  name: "orders",
-  description: "Query shop orders.",
-  subcommands: [listCommand],
-};
-```
-
-A tool `orders_list` chama a mesma função e devolve o mesmo objeto:
-
-```ts
-import { z } from "zod";
-import { AppError } from "../../app/errors.ts";
-import { listOrders } from "../../api/shop.ts";
-import type { Registrar } from "../server.ts";
-
-const description = "Use when the user asks about shop orders. Returns count, orders and nextCursor.";
-
-export function registerOrdersTools({ server, catalog }: Registrar): void {
-  catalog.tools.push({ name: "orders_list", description });
-  server.registerTool("orders_list", {
-    title: "List orders",
-    description,
-    inputSchema: {
-      limit: z.number().int().min(1).max(50).optional().describe("Maximum number of orders. Default 10."),
-      status: z.enum(["open", "paid", "shipped"]).optional().describe("Only orders with this status."),
-    },
-  }, async ({ limit, status }) => {
-    try {
-      const page = await listOrders({ limit: limit ?? 10, status });
-      const d = { count: page.items.length, orders: page.items, nextCursor: page.nextCursor };
-      return { content: [{ type: "text", text: JSON.stringify(d, null, 2) }], structuredContent: d };
-    } catch (e) {
-      if (!(e instanceof AppError)) throw e;
-      return { content: [{ type: "text", text: e.message }], isError: true };
+func OrdersCommand() *cli.Command {
+    return &cli.Command{
+        Name:        "orders",
+        Description: "Query shop orders.",
+        Subcommands: []*cli.Command{listOrdersCommand()},
     }
-  });
 }
 ```
 
-Na screen `orders`, `mount` devolve um container síncrono com a `table` e o
-painel de detalhe. A carga roda em `onEnter` e atualiza a tabela com
-`setRows`. A geração descarta respostas que chegam depois de `onLeave`. As
-ações são `n` criar pelo `ctx.prompt`, `Enter` abrir o detalhe, `d` apagar
-com `ctx.confirm` e `danger`, `r` recarregar. Em `compact` a tela mostra
-uma visão por vez.
+A tool `orders_list` em `internal/mcpserver/tools_orders.go` chama a mesma
+função e devolve o mesmo objeto:
+
+```go
+package mcpserver
+
+import (
+    "context"
+    "encoding/json"
+    "errors"
+
+    "github.com/modelcontextprotocol/go-sdk/mcp"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/api"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/app"
+)
+
+const ordersListInputSchema = `{"type":"object","properties":{"limit":{"type":"integer","minimum":1,"maximum":50,"description":"Maximum number of orders. Default 10."},"status":{"type":"string","enum":["open","paid","shipped"],"description":"Only orders with this status."}},"additionalProperties":false}`
+
+func ordersToolDefs() []toolDef {
+    return []toolDef{
+        {
+            name:               "orders_list",
+            title:              "List orders",
+            catalogDescription: "Lists shop orders filtered by status.",
+            description:        "Use when the user asks about shop orders. Returns count, orders and nextCursor.",
+            inputSchema:        ordersListInputSchema,
+            annotations:        readOnly(),
+            handler: func(ctx context.Context, args json.RawMessage) (*mcp.CallToolResult, error) {
+                var in struct {
+                    Limit  int    `json:"limit"`
+                    Status string `json:"status"`
+                }
+                if err := json.Unmarshal(args, &in); err != nil {
+                    return errorResult("Invalid arguments."), nil
+                }
+                if in.Limit <= 0 {
+                    in.Limit = 10
+                }
+                page, err := api.ListOrders(ctx, api.ListOrdersInput{Limit: in.Limit, Status: in.Status})
+                if err != nil {
+                    var appErr *app.Error
+                    if errors.As(err, &appErr) {
+                        return errorResult(appErr.Message), nil
+                    }
+                    return errorResult("The shop API request failed."), nil
+                }
+                d := map[string]any{"count": len(page.Items), "orders": page.Items, "nextCursor": page.NextCursor}
+                return structuredResult(d, false)
+            },
+        },
+    }
+}
+```
+
+Na screen `orders`, `Render` desenha no `*tui.Canvas` sem bloquear, com
+`tui.Table` e o painel de detalhe. A carga roda em `ctx.Async` a partir de
+`OnEnter` e entrega o resultado em `Update`. O shell descarta respostas
+atrasadas de telas já deixadas. As ações são `n` criar pelo `ctx.Prompt`,
+`Enter` abrir o detalhe, `d` apagar com `ctx.Confirm` e `Danger`, `r`
+recarregar. Em `LayoutCompact` a tela mostra uma visão por vez.
 
 A saída nos dois formatos do CLI:
 
@@ -171,40 +219,41 @@ Use "mycli orders list --help".
 - **Uma função, três adaptadores.** A tool não chama `Command.run` e a
   screen não executa a CLI em subprocesso. Formatação e protocolo ficam nos
   adaptadores para o domínio responder igual nos quatro modos.
-- **Defaults aplicados em `run`.** `OptionDefinition.default` só documenta.
-  O parser não preenche `ctx.options`, então `run` resolve o padrão.
+- **Defaults aplicados em `Run`.** `OptionDefinition.Default` só documenta.
+  O parser não preenche `ctx.Options`, então `Run` resolve o padrão.
 - **`--json` não se repete.** Ela é global e chega a todas as folhas.
-- **Exit codes por folha.** Cada verbo declara os seus em `exitCodes`. O
+- **Exit codes por folha.** Cada verbo declara os seus em `ExitCodes`. O
   agrupador não repassa códigos para as folhas.
-- **Tool com Zod descrito.** Cada campo tem `.describe()` e a tool entra em
-  `catalog.tools`, senão `mcp --list` não a mostra.
+- **Tool com schema descrito.** Cada propriedade tem `description` no
+  `inputSchema` (ou tags `json` e `jsonschema` em structs Go) e a tool entra
+  em `buildToolDefs`, para aparecer também em `mcp --list`.
 - **Gravação sem prompt na tool.** Confirmação ou `dryRun` são implementados
   na própria tool, porque um agente não responde a prompt de terminal.
 - **Falha não vira lista vazia.** Erro aparece como erro no CLI, como
-  `isError: true` na tool e como estado de erro na screen.
-- **Tela em lista e detalhe.** A screen usa `table` para a coleção e
-  `keyValueTable` no detalhe, com `stateView` para vazio, carregando e
-  erro. `n` cria pelo `ctx.prompt`, `Enter` abre o detalhe, `d` apaga com
-  `ctx.confirm` e `danger`, `r` recarrega.
+  `IsError: true` na tool e como estado de erro na screen.
+- **Tela em lista e detalhe.** A screen usa `tui.Table` para a coleção e
+  `tui.KeyValueTable` no detalhe, com `tui.StateView` para vazio,
+  carregando e erro. `n` cria pelo `ctx.Prompt`, `Enter` abre o detalhe,
+  `d` apaga com `ctx.Confirm` e `Danger`, `r` recarrega.
 - **Mesma expectativa nos testes.** Os quatro modos usam a mesma fonte local
   controlada, sem rede real nem o cofre da pessoa.
 
 ## O que ela entrega
 
-A skill relata verbos e modos entregues, arquivos, contratos de `data`,
+A skill relata verbos e modos entregues, arquivos, contratos de `Data`,
 itens marcados e o resultado da validação. Inclui exemplos em texto e JSON,
 os nomes das tools e um frame da screen.
 
 | Arquivo | Mudança |
 | --- | --- |
-| `src/cli/commands/orders.ts` | agrupador e folhas novos |
-| `src/cli/commands.ts` | `ordersCommand` nos `subcommands` da raiz |
-| `src/mcp/tools/orders.ts` | `registerOrdersTools` com as tools |
-| `src/mcp/server.ts` | chamada em `registerAll` |
-| `src/tui/screens/orders.ts` | screen de lista e detalhe |
-| `src/tui/screens/index.ts` | screen na lista de abas |
-| `tests/` e `docs/` | testes dos quatro modos e capítulos atualizados |
-| `docs/opencli.json` | regenerado por `bun run opencli` |
+| `internal/cli/commands/orders.go` | agrupador e folhas novos |
+| `internal/cli/commands/root.go` | `OrdersCommand()` em `Subcommands` de `Root()` |
+| `internal/mcpserver/tools_orders.go` | `ordersToolDefs()` com as tools |
+| `internal/mcpserver/server.go` | inclusão em `buildToolDefs` |
+| `internal/tui/screens/orders.go` | screen de lista e detalhe |
+| `internal/tui/screens/registry.go` | screen em `All()` e `IDs` |
+| `internal/.../*_test.go` e `docs/` | testes dos quatro modos e capítulos atualizados |
+| `docs/opencli.json` | regenerado por `make opencli` |
 
 ## Próxima skill
 

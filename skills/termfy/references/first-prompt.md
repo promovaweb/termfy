@@ -13,7 +13,7 @@ de perguntar de novo.
 | Problema | o verbo principal e o objeto | listar e ver pedidos; avisar sobre novos |
 | Públicos e modos | quem fala ("meus", "a equipe", "o agente"); "avisar", "acompanhar", "painel" sugerem TUI; "no script", "no CI" sugerem `--json` | pessoa no terminal com TUI; agente via MCP se mencionar automação |
 | Capacidades | cada verbo vira uma spec inicial | `0001` listar pedidos, `0002` detalhe, `0003` aviso de pedido novo |
-| Dados e integrações | o serviço citado; pedido explícito de guardar histórico | API da loja com token; sem banco, a menos que a pessoa peça |
+| Dados e integrações | o serviço citado; o que precisa continuar lá amanhã: registros, histórico, cache | API da loja com token; tabela `orders` como cache, para a lista abrir rápido e avisar o que mudou |
 | Limites | o que a frase não pede | criar ou cancelar pedidos |
 
 ## Para a `termfy-spec` (primeira spec)

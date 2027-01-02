@@ -28,11 +28,9 @@ Surface a página combinada ou que a tela Tools basta.
 
 ## Linguagem do projeto
 
-Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
-`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
-pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
-traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
-existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+Confirme `stack = "go"` em `termfy.toml` ou `go.mod` na raiz do projeto.
+Abra `references/go/guide.md` antes de editar: ele traz os caminhos, as APIs
+e os comandos do kit em Go (`termfy-starter-kit-go` + `promovaweb/go-sdk`).
 
 ## Leia antes
 
@@ -76,7 +74,11 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
     item no texto. O resultado aparece num aviso curto.
 11. **Movimento curto**, só na entrada e na mudança de estado, desligado
     quando o sistema pede movimento reduzido.
-12. **Endereço próprio.** A página tem rota estável, entra no menu com ícone
+12. **Endpoint que grava usa o banco.** Uma rota nova que recebe dados chama o
+    repositório da `termfy-database`, o mesmo do CLI e do MCP. Nada de
+    arquivo solto, variável global ou `localStorage` como lugar do dado. Lista que cresce tem
+    paginação por cursor.
+13. **Endereço próprio.** A página tem rota estável, entra no menu com ícone
     e rótulo e abre direto pelo endereço, inclusive após o login.
 
 ## Passos

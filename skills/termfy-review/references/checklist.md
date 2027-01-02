@@ -69,7 +69,11 @@ credenciais lidas do cofre, `CREATE TABLE` e `ALTER TABLE`, e `ls specs`.
 - Cada credencial lida do cofre pelo código aparece em Credentials, com os
   commands e tools que a usam. Credencial listada sem leitura no código
   também é achado.
-- Quando há banco, cada tabela das migrations aparece em `### Storage` com
+- A spec diz o que o sistema guarda, ou que não guarda. Dado que precisa
+  durar não está em arquivo solto, variável global ou `localStorage`.
+- SQL só nos repositórios, com valores por parâmetro. Tabela que cresce
+  sozinha tem prazo ou limite. Nenhum segredo em coluna de texto aberto.
+- Cada tabela das migrations aparece em `### Storage` com
   colunas, tipo, chave primária e `NOT NULL` iguais aos dos `CREATE TABLE` e
   `ALTER TABLE` lidos em ordem.
 - O índice `## Specs` tem uma linha por arquivo de `specs/`, com título e

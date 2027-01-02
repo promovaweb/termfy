@@ -2,9 +2,8 @@
 
 `mycli serve` abre o mesmo binário no navegador. O processo atende três
 públicos na mesma porta: você, pelo app web; seus scripts, pela API HTTP; e
-o ChatGPT ou o claude.ai, pelo MCP remoto. Este modo existe no starter kit em
-Bun a partir da versão 1.0.0 e no kit em Go a partir da 0.2.0, com as mesmas
-telas, endereços e comandos.
+o ChatGPT ou o claude.ai, pelo MCP remoto. Este modo faz parte do starter kit
+em Go desde a versão 0.2.0.
 
 A CLI, a TUI e o MCP por stdio continuam sem login, porque rodam na sua conta
 do sistema. A autenticação vale só para o que chega pela rede.
@@ -40,6 +39,23 @@ binário. Escolha uma, preencha os parâmetros e envie: a resposta aparece com
 status, tempo, cabeçalhos e corpo. Você pode usar a sessão aberta ou colar um
 token de API, e copiar o `curl` equivalente, que sai sem o token. Uma rota ou
 tool nova entra na lista sozinha, porque a página lê o OpenAPI do servidor.
+
+## Configurar, guardar cópia e acompanhar o uso
+
+No kit em Go, a partir da 0.7.0, o painel cuida do sistema inteiro:
+
+- **Settings** reúne as preferências em abas e mostra o caminho do banco. O
+  que você muda ali vale para a CLI, a TUI e o MCP.
+- **Backup**, uma das abas, baixa um arquivo `.tar.gz` com tudo e restaura
+  outro. Para trocar de servidor, exporte com senha, instale o binário na
+  máquina nova e escolha **Restore a backup instead** na primeira tela. Também
+  dá para ligar uma cópia diária.
+- **Logs** mostra quem chamou a API e o MCP, quando e com qual status. Vem
+  desligado, não guarda o conteúdo das chamadas e apaga o que passar de sete
+  dias.
+- **Storage** é um gerenciador de arquivos do Cloudflare R2: crie buckets, envie
+  pastas, veja prévias e gere links temporários. Conecte a conta na aba
+  **Storage**. As mesmas ações existem na CLI, na API e no MCP.
 
 ## Criar as suas páginas
 

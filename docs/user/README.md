@@ -1,7 +1,7 @@
 # Termfy
 
 Este guia ensina você a construir uma ferramenta de terminal com o Termfy,
-o framework da Promovaweb para binários em Bun ou em Go. Cada binário é um único
+o framework da Promovaweb para binários em Go. Cada binário é um único
 executável com quatro modos: você navega pela TUI usando o teclado, executa
 comandos pela CLI, conecta agentes de IA pelo servidor MCP e abre o binário no
 navegador pelo modo web. A CLI também
@@ -41,7 +41,7 @@ publicação do binário, mostrando os documentos e o código de cada etapa.
 | --- | --- |
 | [Descrever e especificar](10-describe-and-specify.md) | a entrevista do `CLISPEC.md`, a spec de uma evolução e o ciclo dos status |
 | [Integrar uma API](11-integrate-an-api.md) | importar a API da uazapi, guardar o token, escrever o client e passar a instância por parâmetro |
-| [Guardar dados](12-store-data.md) | quando pedir um banco SQLite, migrations embutidas e repositórios |
+| [Guardar dados](12-store-data.md) | o que guardar no banco SQLite, migrations embutidas e repositórios |
 | [Testar, revisar e publicar](13-test-review-release.md) | testes nos quatro modos, revisão por gravidade, release e conexão do agente |
 
 ### Parte 3. Referência
@@ -52,7 +52,7 @@ publicação do binário, mostrando os documentos e o código de cada etapa.
 | [TUI](04-tui.md) | abas, teclas, tema e componentes |
 | [MCP](05-mcp.md) | tools, resources, prompts e regras de segurança |
 | [Modo web](15-web-mode.md) | app no navegador, API com token e MCP remoto para ChatGPT e claude.ai |
-| [Configuração e credenciais](06-configuration-and-credentials.md) | `settings.toml`, cofre cifrado e master key |
+| [Configuração e credenciais](06-configuration-and-credentials.md) | settings, cofre cifrado e master key |
 | [Publicar](08-publishing.md) | versão, changelog, tag e binários |
 | [Glossário e problemas comuns](14-glossary-and-troubleshooting.md) | termos do framework e soluções para os erros frequentes |
 
@@ -73,7 +73,7 @@ do que ela produz, os contratos que segue e para onde o fluxo vai depois.
 
 - [`promovaweb/termfy`](https://github.com/promovaweb/termfy): framework,
   skills e este guia.
-- [`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun):
-  esqueleto em Bun, template do GitHub, com os quatro modos.
 - [`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go):
-  esqueleto em Go, template do GitHub, com os mesmos quatro modos.
+  esqueleto em Go, template do GitHub, com os quatro modos.
+- [`promovaweb/go-sdk`](https://github.com/promovaweb/go-sdk):
+  pacotes Go compartilhados usados pelo starter kit (`identity`, `mcp`, `tenant`).

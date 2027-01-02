@@ -2,8 +2,17 @@
 
 Complementa o `SKILL.md` e as referências da skill com os caminhos, as APIs
 e os comandos do `termfy-starter-kit-go`, que usa o MCP Go SDK
-(`github.com/modelcontextprotocol/go-sdk/mcp`). As seções seguem a ordem da
-skill.
+(`github.com/modelcontextprotocol/go-sdk/mcp`) e integra-se ao
+`github.com/promovaweb/go-sdk/mcp`. As seções seguem a ordem da skill.
+
+## Reutilize o Promovaweb Go SDK para MCP
+
+Quando o binário expuser ferramentas de sistemas já cobertos pelo
+`promovaweb/go-sdk` (como `connectors/asaas/mcp`, `connectors/orkesio/mcp`,
+`connectors/hotmart/mcp` ou `connectors/composio/<servico>/mcp`), reutilize o
+módulo `/mcp` oficial sobre `github.com/promovaweb/go-sdk/mcp` e conecte o
+cofre do Termfy usando o adaptador `internal/sdkbridge` (`VaultAccountRegistry`),
+mantendo permissões em duas camadas, confirmações e isolamento por sujeito.
 
 ## Leia antes
 

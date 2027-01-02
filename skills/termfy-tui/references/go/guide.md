@@ -5,6 +5,10 @@ e os comandos do `termfy-starter-kit-go`, que usa Bubble Tea v2
 (`charm.land/bubbletea/v2`) sobre o canvas próprio em `internal/tui/`. As
 seções seguem a ordem da skill.
 
+O motor visual Bubble Tea v2 (shell, canvas, componentes, overlays, tema e
+testes por frame) também está disponível como módulo independente em
+`github.com/promovaweb/go-sdk/tui`, sem puxar dependências de CLI ou MCP.
+
 O helper de atalho citado na introdução é `tui.ShortcutBadge(ctx.Theme(), key)`.
 
 ## Leia antes

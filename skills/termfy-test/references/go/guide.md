@@ -60,9 +60,14 @@ O helper de atalho citado na introdução é `tui.ShortcutBadge(ctx.Theme(), key
   larguras (`60×16`, `80×24`, `120×32`).
 - Web: `server.NewContext` e `server.NewHandler` sobre `httptest`, no modelo
   de `internal/server/server_test.go`; páginas novas entram em
-  `web/tests/browser.mjs` (`node web/tests/browser.mjs`).
+  `web/tests/browser.mjs`. `npm run browser`, em `web/`, roda esse roteiro e o
+  do R2 juntos.
+- Banco: `OpenDatabase(":memory:", true)` nos repositórios e `<BIN>_HOME`
+  temporário quando o teste passa por `config.DataDB()`. Uma tabela nova
+  precisa sobreviver a `backup.Export` e `backup.Restore`.
+- R2: servidor falso com `service.SetEndpointsForTest`, nunca a conta real.
 - Configuração: padrões de `settingsSchema`, conversão em `ConvertValue`,
-  migração de `settings.json` legado e `config.GetCredential` para nome
+  gravação no banco e `config.GetCredential` para nome
   existente e ausente.
 - Fechamento: `make vet`, `make test`, `make test-template` e `make validate`.
 

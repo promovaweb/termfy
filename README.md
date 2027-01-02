@@ -23,24 +23,24 @@
 <p align="center">Um projeto da <a href="https://promovaweb.com">Promovaweb</a></p>
 
 Framework de skills da Promovaweb para construir ferramentas de terminal em
-[Bun](https://bun.sh) com quatro modos no mesmo executável: TUI para pessoas,
+[Go](https://go.dev) com quatro modos no mesmo executável: TUI para pessoas,
 CLI com saída em texto ou `--json` para scripts e agentes, servidor
 [Model Context Protocol](https://modelcontextprotocol.io) via stdio para
 agentes de IA e modo web, com app no navegador, API HTTP e MCP pela rede.
 
 Este repositório guarda o método. O código do binário vive no starter kit
-da linguagem que você escolher, Bun ou Go. As skills são as mesmas nos dois.
+em Go, apoiado nos pacotes do [`promovaweb/go-sdk`](https://github.com/promovaweb/go-sdk).
 
 | Repositório | Conteúdo |
 | --- | --- |
-| [`promovaweb/termfy`](https://github.com/promovaweb/termfy) (este) | skills `termfy-*`, referências (OpenTUI, OpenCLI, MCP), guia em `docs/user/` e ebook |
-| [`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun) | esqueleto em Bun, template do GitHub, com as skills instaladas via `npx skills` |
-| [`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go) | esqueleto em Go, template do GitHub, com TUI, CLI, MCP via stdio e modo web |
+| [`promovaweb/termfy`](https://github.com/promovaweb/termfy) (este) | skills `termfy-*`, referências (OpenCLI, especificação MCP), guia em `docs/user/` e ebook |
+| [`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go) | esqueleto em Go, template do GitHub, com TUI, CLI, MCP via stdio, modo web e banco SQLite embutido |
+| [`promovaweb/go-sdk`](https://github.com/promovaweb/go-sdk) | pacotes Go compartilhados usados pelo kit (`identity`, `mcp`, `tenant`) |
 
 ## Começar um binário
 
 Crie o repositório com **Use this template** em
-`promovaweb/termfy-starter-kit-bun` ou em `promovaweb/termfy-starter-kit-go` e abra o clone no agente. Peça:
+[`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go) e abra o clone no agente. Peça:
 
 > Use termfy-init para fazer o setup deste projeto. O executável será
 > mycli e servirá para consultar e atualizar pedidos da loja.
@@ -133,13 +133,13 @@ links dos agentes e a compatibilidade, preservando a identidade, o
 | [`termfy-spec`](skills/termfy-spec/SKILL.md) | uma spec por evolução em `specs/`, com Behavior, Design, Tasks e Tests |
 | [`termfy-api-import`](skills/termfy-api-import/SKILL.md) | documentação de uma API convertida em `changes.add` de uma spec |
 | [`termfy-api`](skills/termfy-api/SKILL.md) | client HTTP de serviço externo com token do cofre |
-| [`termfy-database`](skills/termfy-database/SKILL.md) | SQLite em `~/.<bin>/data.db`, só quando a pessoa pede, com migrations embutidas |
+| [`termfy-database`](skills/termfy-database/SKILL.md) | SQLite em `~/.<bin>/data.db`, embutido no kit em Go, com migrations e repositórios |
 | [`termfy-command-set`](skills/termfy-command-set/SKILL.md) | família `recurso verbo` com tools e screen |
 | [`termfy-cli`](skills/termfy-cli/SKILL.md) | comandos, opções, saída texto/JSON, códigos de saída, `--skill` e OpenCLI |
 | [`termfy-tui`](skills/termfy-tui/SKILL.md) | telas, componentes, tema modern unix e testes por frame |
 | [`termfy-mcp`](skills/termfy-mcp/SKILL.md) | tools, resources, prompts, stdio e testes com o Client do SDK |
 | [`termfy-web`](skills/termfy-web/SKILL.md) | páginas do modo web com os dados das tools, permissões e conferência no navegador |
-| [`termfy-config`](skills/termfy-config/SKILL.md) | settings.toml, cofre cifrado, chave mestra e variáveis |
+| [`termfy-config`](skills/termfy-config/SKILL.md) | preferências, cofre cifrado, chave mestra e variáveis |
 | [`termfy-test`](skills/termfy-test/SKILL.md) | testes de CLI, MCP, TUI e config |
 | [`termfy-review`](skills/termfy-review/SKILL.md) | auditoria da entrega por gravidade, sem editar |
 | [`termfy-docs`](skills/termfy-docs/SKILL.md) | documentação embutida: cobertura, leitura como agente, `docs:check` |
@@ -167,22 +167,19 @@ Requer Pandoc, WeasyPrint, ImageMagick, xmllint, poppler-utils e unzip.
 
 ```bash
 bun run validate    # skills:validate + skills:check-paths + ebook:verify
-bun run skills:check-paths ../termfy-starter-kit-bun
+bun run skills:check-paths ../termfy-starter-kit-go
 ```
 
-A checagem de compatibilidade lê os caminhos e os scripts citados em
-`skills/*/SKILL.md` e em `skills/*/references/*.md`, apenas no nível raiz
-de `references/`. Sem argumento, usa `../termfy-starter-kit-bun`. Caminhos com
-`<name>` e globs precisam corresponder a ao menos um caminho existente.
-Comandos como `bun run src/main.ts` são conferidos como arquivos.
+A checagem de compatibilidade lê os caminhos, os alvos do `Makefile` e as
+ferramentas em `tools/` citados em `skills/*/SKILL.md`, em
+`skills/*/references/*.md` e em `skills/*/references/go/*.md`. Sem argumento,
+usa `../termfy-starter-kit-go`. Caminhos com `<name>` e globs precisam
+corresponder a ao menos um caminho existente.
 
-O job `compatibilidade` do CI usa o secret `STARTER_KIT_TOKEN` para ler o
-repositórios dos dois kits. Os checkouts
-ficam em pastas irmãs dentro do workspace, conforme o suporte a
-[múltiplos repositórios do actions/checkout](https://github.com/actions/checkout#checkout-multiple-repos-side-by-side).
-A partir da pasta `termfy`, o comando usa `../termfy-starter-kit-bun` para as
-partes comuns e para `references/bun/`, e `../termfy-starter-kit-go` para
-`references/go/`.
+O job `compatibilidade` do CI faz o checkout de `promovaweb/termfy-starter-kit-go`
+em pasta irmã dentro do workspace, conforme o suporte a
+[múltiplos repositórios do actions/checkout](https://github.com/actions/checkout#checkout-multiple-repos-side-by-side),
+e executa `bun run skills:check-paths ../termfy-starter-kit-go`.
 
 A checagem não usa exceções para a spec: os caminhos e scripts já existem
 no starter kit. Ela confere existência, não assinaturas de funções,

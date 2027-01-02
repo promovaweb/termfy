@@ -10,11 +10,9 @@ Model Context Protocol, ou para revisar o que já está exposto.
 
 ## Linguagem do projeto
 
-Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
-`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
-pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
-traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
-existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+Confirme `stack = "go"` em `termfy.toml` ou `go.mod` na raiz do projeto.
+Abra `references/go/guide.md` antes de editar: ele traz os caminhos, as APIs
+e os comandos do kit em Go (`termfy-starter-kit-go` + `promovaweb/go-sdk`).
 
 ## Leia antes
 
@@ -82,6 +80,10 @@ setup e testes; o usuário descreve o comportamento desejado.
    clientes descubram os valores possíveis.
 9. Respostas curtas: devolva o que o agente precisa, não o dump completo.
    Paginação por `limit` e `cursor` quando a lista puder crescer.
+10. Tool que cria ou altera registros grava pelo repositório do banco, na
+    mesma função usada pelo CLI e pela API. Tool nunca aceita SQL nem caminho
+    de arquivo do servidor como entrada: pelo MCP por HTTP isso exporia a
+    máquina.
 
 Encaminhe cancelamento e timeout ao serviço. Não anuncie suporte a HTTP,
 subscriptions, sampling, elicitation ou Tasks apenas porque o SDK oferece

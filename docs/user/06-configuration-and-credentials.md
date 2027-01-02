@@ -6,17 +6,19 @@ Tudo que o binário persiste fica em `~/.mycli/`:
 | --- | --- | --- |
 | `settings.toml` | preferências em texto claro | 0600 |
 | `credentials.json` | envelope AES-256-GCM com os segredos | 0600 |
+| `data.db` | banco SQLite quando o projeto guarda tabelas próprias | 0600 |
 | `master.key` | chave mestra em hexadecimal, criada na primeira gravação | 0600 |
 
 A pasta é criada com 0700. `MYCLI_HOME` troca a raiz, o que isola testes e CI.
 
-## settings.toml
+## Settings
 
-O arquivo usa TOML. Um `settings.json` de versão anterior é convertido na
-primeira leitura e vira `settings.json.bak`.
+As preferências usam TOML (`settings.toml`). Apenas as keys alteradas
+precisam ser gravadas; as demais seguem o padrão. O `serve` lê o estado atual
+sem precisar reiniciar o processo.
 
-Chaves em notação de ponto, com esquema tipado em `SETTINGS_SCHEMA`
-(`src/config/settings.ts`). O starter kit reconhece `output.format`,
+Chaves em notação de ponto, com esquema tipado em `settingsSchema`
+(`internal/config/settings.go`). O starter kit reconhece `output.format`,
 `output.colors`, `tui.initialTab`, `tui.theme`, `tui.icons`, `tui.motion`,
 `tui.mouse`, `telemetry.enabled` e as keys `server.*` do
 [modo web](15-web-mode.md).
@@ -46,7 +48,7 @@ um `enum` com código 3. Chaves fora do esquema são aceitas como texto, para
 dar espaço a extensões; para ganhar tipo, padrão e documentação, a chave
 entra no esquema.
 
-Segredos ficam fora do settings.toml: o lugar deles é o cofre.
+Segredos ficam fora dos settings: o lugar deles é o cofre.
 
 ## Editar pela TUI
 
@@ -67,9 +69,9 @@ de credenciais. `a` adiciona um nome e depois o valor secreto. `Enter` ou `e` tr
 `Delete` remove com confirmação. `r` recarrega. O valor digitado não entra
 no frame, no toast nem no resumo da barra.
 
-## credentials.json
+## Credenciais
 
-O arquivo guarda um envelope:
+O cofre guarda cada segredo cifrado com AES-256-GCM em `credentials.json`:
 
 ```json
 { "version": 1, "algorithm": "aes-256-gcm", "iv": "...", "tag": "...", "data": "..." }
@@ -111,7 +113,7 @@ a variável antiga do shell, se estava definida.
 
 Com `--from-env`, a chave antiga vem de `master.key` e a nova vem de
 `MYCLI_MASTER_KEY`. A nova chave também é gravada em disco. Os dois modos
-recifram o cofre; não execute gravações concorrentes durante a rotação.
+recifram o cofre.
 
 ## O que a cifra protege
 
@@ -126,14 +128,14 @@ de um gerenciador de segredos.
 
 ## Usar uma credencial no código
 
-```ts
-import { getCredential } from "../config/credentials.ts";
+Chame `config.GetCredential("shop.token")`:
 
-const token = getCredential("shop.token"); // Throws AppError with code 4 when missing
+```go
+token, err := config.GetCredential("shop.token") // Retorna *app.Error com código 4 quando ausente
 ```
 
 O valor não vai para log, erro, `data` do `--json` sem `--reveal`, resposta
-de tool MCP nem frame da TUI. `mask(value)` mascara tudo até oito caracteres;
+de tool MCP nem frame da TUI. `config.Mask(value)` mascara tudo até oito caracteres;
 para valores maiores, mantém quatro iniciais e dois finais.
 
 A skill `termfy-config` detalha o modelo de segurança e o passo a passo para

@@ -52,10 +52,13 @@ screens. O `CLISPEC.md` só recebe as entradas quando a spec é fechada.
    quando o endpoint devolve 404, 6.
 7. Paginação e rate limit entram no `## Design` da spec com o esquema da
    API (cursor, página, cabeçalhos), para a `termfy-api` implementar.
-8. Mostre a proposta à pessoa como tabela (command, endpoint, options,
-   credencial) antes de gravar. Ela escolhe o que entra; nada é código
+8. Para cada recurso, proponha se o sistema só consulta a API ou também guarda
+   uma cópia: cache com prazo, histórico ou registros que a API não tem. Use
+   a tabela de `../termfy/references/stacks.md`.
+9. Mostre a proposta à pessoa como tabela (command, endpoint, options,
+   credencial, o que fica guardado) antes de gravar. Ela escolhe o que entra; nada é código
    ainda.
-9. Não edite a superfície do `CLISPEC.md` enquanto a spec está aberta. As
+10. Não edite a superfície do `CLISPEC.md` enquanto a spec está aberta. As
    entradas vivem na Surface da spec até ela ser fechada pelo ciclo de
    `termfy-spec`.
 

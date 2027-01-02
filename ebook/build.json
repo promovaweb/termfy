@@ -2,8 +2,8 @@
   "schema_version": 1,
   "version": "0.19.2",
   "edition": "v0.19.2",
-  "generated_at": "2026-12-30T08:40:14Z",
-  "source_sha256": "7b146a0b00264b548ba12c59509c972e72996aceada451fa8dd71048ba045d2c",
+  "generated_at": "2027-01-02T00:53:37Z",
+  "source_sha256": "22014cf5e7c96dd1a8c2eeb0fcf00b3a92693b441567fbf46dcdeec58e95cc8b",
   "sources": [
     ".ebook/assets/logo.png",
     ".ebook/build-ebook.mjs",
@@ -53,11 +53,11 @@
   "artifacts": {
     "pdf": {
       "file": "Termfy-Guia-do-Framework-v0.19.2.pdf",
-      "sha256": "9938e3230fc65ad58105ede3baa454afce649585c3affa3537bf83c85f0b2777"
+      "sha256": "43e1b3754fd9751bf4b2e17eba420437deba8a24ed634defe545eb518e4e6807"
     },
     "epub": {
       "file": "Termfy-Guia-do-Framework-v0.19.2.epub",
-      "sha256": "617bd4f614423405baa10e548b205eb2201b99aa5eead298b35c5edef01b71f9"
+      "sha256": "46e8c857b1de05fc8683379c543b723a870751d9afe332117848d51578d6a1c6"
     }
   }
 }

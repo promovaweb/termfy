@@ -5,14 +5,15 @@ Isso vale para o binário derivado e para o framework.
 
 ## O binário derivado
 
-1. Atualize `version` em `package.json`.
+1. Atualize `version` em `termfy.toml`.
 2. Registre a mudança em `CHANGELOG.md`, no formato Keep a Changelog.
-3. Rode `bun run validate`.
+3. Rode `make validate`.
 4. Commit `release: mycli vX.Y.Z` e tag `vX.Y.Z`. Envie a `main` e só
    essa tag: `git push origin main vX.Y.Z`.
-5. O workflow `release.yml` compila os binários para linux-x64, linux-arm64,
-   darwin-x64, darwin-arm64 e windows-x64, gera `SHA256SUMS` e publica a
-   GitHub Release com as notas do changelog.
+5. O workflow `release.yml` (com GoReleaser em `.goreleaser.yaml`) compila os
+   binários para linux-x64, linux-arm64, darwin-x64, darwin-arm64 e
+   windows-x64, gera `SHA256SUMS` e publica a GitHub Release com as notas do
+   changelog.
 6. Confira a release e baixe um binário para testar `--version`.
 
 Uma tag publicada não se move. Correção posterior recebe nova versão.
@@ -20,17 +21,15 @@ Uma tag publicada não se move. Correção posterior recebe nova versão.
 ## Build local
 
 ```bash
-bun run build          # dist/mycli para a plataforma atual
-bun run build:all    # dist/mycli-<plataforma> para todas
+make build          # dist/mycli para a plataforma atual
+make build-all      # dist/mycli-<plataforma> para todas
 ./dist/mycli --version
 ```
 
-`bun build --compile` embute a biblioteca nativa do OpenTUI, a documentação
-de `docs/` e o `package.json`. Para compilar para outra plataforma, instale
-antes os pacotes nativos de todos os alvos:
-`bun install --frozen-lockfile --os="*" --cpu="*" --libc="*"`. O comando não
-cita pacote de propósito: com `@opentui/core` no lugar, o Bun 1.4 não instala
-`@opentui/core-linux-arm64-musl` e o alvo linux-arm64 falha.
+`CGO_ENABLED=0 go build` gera um executável estático que embute o
+`termfy.toml`, a documentação de `docs/` e os assets de `internal/web/dist/`.
+Como o kit usa Go puro (incluindo `modernc.org/sqlite`), o cross-compile para
+Linux, macOS e Windows não exige compilador C nem dependências nativas extras.
 
 ## Instalar o binário
 

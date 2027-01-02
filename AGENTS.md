@@ -1,12 +1,13 @@
 # Instruções para agentes
 
 Este repositório é o framework Termfy: as skills que ensinam um agente a
-criar e evoluir binários de terminal em Bun ou em Go com TUI, CLI, servidor MCP stdio
+criar e evoluir binários de terminal em Go com TUI, CLI, servidor MCP stdio
 e modo web no mesmo executável, as referências que elas usam e o guia do método em
 `docs/user/`, publicado em PDF e EPUB em `ebook/`.
 
 O código do binário não vive aqui. Ele vive no starter kit
-[`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun),
+[`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go)
+(apoiado em [`promovaweb/go-sdk`](https://github.com/promovaweb/go-sdk)),
 template do GitHub que já traz estas skills instaladas em `.agents/skills/`.
 
 ## Idioma
@@ -40,13 +41,12 @@ marcador `.terceiros`) permanece no idioma original.
   comuns permitidos: `AGENTS.md`, `CLISPEC.md`, `specs/`, `docs/`,
   `README.md`, `CHANGELOG.md`, `termfy.toml`, `.agents/skills/`,
   `skills-lock.json` e `docs/opencli.json`.
-- O que é próprio de uma linguagem fica em `references/<stack>/`, com um
-  `guide.md` obrigatório que segue a ordem de seções do `SKILL.md`. As
-  linguagens aceitas são `bun` e `go`. Toda skill com essa pasta traz a
+- O que é próprio da linguagem fica em `references/go/`, com um
+  `guide.md` obrigatório que segue a ordem de seções do `SKILL.md`. A
+  linguagem aceita é `go`. Toda skill com essa pasta traz a
   seção `## Linguagem do projeto` logo depois da introdução. As skills sem
   guide apontam para `skills/termfy/references/stacks.md`, a tabela de
-  comandos por linguagem, único arquivo comum que cita comandos de uma
-  linguagem.
+  comandos do kit em Go, único arquivo comum que cita comandos da linguagem.
 - Texto de instrução em prosa direta, verbos no imperativo, sem travessão
   como pontuação, sem clichês de abertura ou fechamento. Evite as famílias
   léxicas vetadas em `PROHIBITED-TERMOS-ABSOLUTOS.md` do Hub da Promovaweb;

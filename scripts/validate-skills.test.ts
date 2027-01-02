@@ -24,15 +24,15 @@ afterEach(() => {
 });
 
 const frontmatter = "---\nname: sample\ndescription: Sample skill used by the validator tests only.\n---\n";
-const languageSection = "## Linguagem do projeto\n\nAbra `references/<stack>/guide.md`; no kit Bun o tipo vem do Zod.\n\n";
+const languageSection = "## Linguagem do projeto\n\nAbra `references/<stack>/guide.md`; no kit Go o contrato vive em `internal/`.\n\n";
 
-test("accepts a common skill with a bun guide and the language section", () => {
+test("accepts a common skill with a go guide and the language section", () => {
   const root = library({
-    "sample/SKILL.md": `${frontmatter}\n# Sample\n\n${languageSection}## Regras\n\nVeja [o guia](references/bun/guide.md).\n`,
+    "sample/SKILL.md": `${frontmatter}\n# Sample\n\n${languageSection}## Regras\n\nVeja [o guia](references/go/guide.md).\n`,
     "sample/references/contract.md": "Saída em `--json`.\n",
-    "sample/references/bun/guide.md": "Edite `src/main.ts` e rode `bun test`. Veja [o contrato](../contract.md).\n",
-    "sample/references/bun/opentui/.terceiros": "",
-    "sample/references/bun/opentui/page.md": "[outside](../missing.md)\n",
+    "sample/references/go/guide.md": "Edite `internal/app/manifest.go` e rode `make test`. Veja [o contrato](../contract.md).\n",
+    "sample/references/go/sdk/.terceiros": "",
+    "sample/references/go/sdk/page.md": "[outside](../missing.md)\n",
     "sample/references/examples/README.md": "",
   });
   expect(validateSkills(root)).toEqual([]);
@@ -42,7 +42,7 @@ test("reports stack terms in common files, outside the language section", () => 
   const root = library({
     "sample/SKILL.md": `${frontmatter}\n# Sample\n\nRode bun test.\n\n${languageSection}## Regras\n\nEdite src/app.ts com Zod.\n`,
     "sample/references/contract.md": "Leia o package.json e o TypeScript do @opentui/core.\n",
-    "sample/references/bun/guide.md": "ok\n",
+    "sample/references/go/guide.md": "ok\n",
   });
   expect(validateSkill(root, "sample")).toEqual([
     `${join(root, "sample/SKILL.md")}:8: common file cites stack term "bun"`,
@@ -58,13 +58,13 @@ test("reports stack terms in common files, outside the language section", () => 
 test("keeps the equivalence table of the termfy skill out of the term check", () => {
   const root = library({
     "termfy/SKILL.md": "---\nname: termfy\ndescription: Entry skill used by the validator tests only.\n---\n\nVeja `references/stacks.md`.\n",
-    "termfy/references/stacks.md": "| Ação | Bun | Go |\n| testes | `bun test` | ainda sem kit |\n",
+    "termfy/references/stacks.md": "| Ação | Go |\n| testes | `make test` |\n",
   });
   expect(validateSkills(root)).toEqual([]);
 });
 
 test("does not flag kit names or words that only contain a stack term", () => {
-  expect(findStackTerms("Leia references/bun/guide.md. Clone termfy-starter-kit-bun; rode o binário com bundle e results.tsv.", "x.md")).toEqual([]);
+  expect(findStackTerms("Leia references/go/guide.md. Clone termfy-starter-kit-go; rode o binário com bundle e results.tsv.", "x.md")).toEqual([]);
   expect(findStackTerms("Use bun:sqlite", "x.md")).toEqual(['x.md:1: common file cites stack term "bun"']);
 });
 
@@ -72,10 +72,10 @@ test("requires guide.md in each stack folder and the language section", () => {
   const root = library({
     "sample/SKILL.md": `${frontmatter}\n# Sample\n`,
     "sample/references/contract.md": "ok\n",
-    "sample/references/bun/notes.md": "ok\n",
+    "sample/references/go/notes.md": "ok\n",
   });
   expect(validateSkill(root, "sample")).toEqual([
-    `${join(root, "sample/references/bun")}: missing guide.md`,
+    `${join(root, "sample/references/go")}: missing guide.md`,
     `${join(root, "sample/SKILL.md")}: has references/<stack>/ but no "## Linguagem do projeto" section`,
   ]);
 });
@@ -89,7 +89,7 @@ test("rejects unknown reference folders that are not third-party copies", () => 
     "sample/references/opencli/schema.json": "{}",
   });
   expect(validateSkill(root, "sample")).toEqual([
-    `${join(root, "sample/references/rust")}: unknown reference folder; use a stack (bun, go), examples, opencli or a .terceiros copy`,
+    `${join(root, "sample/references/rust")}: unknown reference folder; use a stack (go), examples, opencli or a .terceiros copy`,
   ]);
 });
 
@@ -97,10 +97,10 @@ test("checks links inside references/<stack>/*.md", () => {
   const root = library({
     "sample/SKILL.md": `${frontmatter}\n# Sample\n\n${languageSection}`,
     "sample/references/contract.md": "ok\n",
-    "sample/references/bun/guide.md": "[gone](../missing.md)\n",
+    "sample/references/go/guide.md": "[gone](../missing.md)\n",
   });
   expect(validateSkill(root, "sample")).toEqual([
-    `${join(root, "sample/references/bun/guide.md")}: broken link to ../missing.md`,
+    `${join(root, "sample/references/go/guide.md")}: broken link to ../missing.md`,
   ]);
 });
 

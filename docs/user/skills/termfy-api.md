@@ -1,11 +1,13 @@
 # termfy-api
 
 A skill `termfy-api` liga o seu binário a um serviço HTTP externo. Ela cria
-um client único em `src/api/<service>.ts`, usado pelo CLI, pela TUI e pelo
-servidor MCP, com a credencial lida do cofre, a URL lida de `settings.toml`,
-timeout por tentativa e retries limitados. No fim, você tem funções de
-domínio tipadas e um arquivo `tests/api-<service>.test.ts` que testa o
-client contra um servidor local feito com `Bun.serve`.
+um client único em `internal/api/<service>.go`, usado pelo CLI, pela TUI e
+pelo servidor MCP, com a credencial lida do cofre, a URL lida das
+preferências, timeout por tentativa e retries limitados. Antes de escrever
+do zero, ela confere se o serviço já existe em
+`github.com/promovaweb/go-sdk/connectors/`. No fim, você tem funções de
+domínio tipadas e um arquivo `internal/api/<service>_test.go` que testa o
+client contra um servidor local feito com `net/http/httptest`.
 
 ## Quando usar
 
@@ -42,17 +44,19 @@ Para revisar um client que já existe:
    `in_progress`): Surface, Behavior, Design e os itens `#termfy-api`.
 2. Lê a documentação oficial do serviço para autenticação, endpoints,
    paginação, limites e idempotência. Contrato ausente volta para a spec.
-3. Cria `src/api/<service>.ts`, separando montagem da request, execução com
-   timeout, retries, validação e normalização.
-4. Declara a key `<service>.baseUrl` em `SETTINGS_SCHEMA`, no arquivo
-   `src/config/settings.ts`, com `key`, `type`, `default` e `description`.
-5. Lê a credencial com `getCredential("<service>.token")` a cada chamada.
-6. Cria `tests/api-<service>.test.ts` com um dublê em `Bun.serve` e uma
-   pasta temporária no lugar de `~/.<bin>/`.
+3. Cria `internal/api/<service>.go`, separando montagem da request, execução
+   com timeout, retries, validação e normalização.
+4. Declara a key `<service>.baseUrl` em `settingsSchema`, no arquivo
+   `internal/config/settings.go`, com `Key`, `Type`, `Default` e
+   `Description`.
+5. Lê a credencial com `config.GetCredential("<service>.token")` a cada
+   chamada.
+6. Cria `internal/api/<service>_test.go` com um dublê em
+   `httptest.NewServer` e uma pasta temporária no lugar de `~/.<bin>/`.
 7. Liga o client aos consumidores previstos e atualiza
-   `docs/configuration.md`. Roda `bun test` e `bun run typecheck`. Se a CLI
-   mudou, roda `bun run opencli` antes de `bun run validate`. Marca `[x]`
-   nos itens implementados e testados da spec.
+   `docs/configuration.md`. Roda `make test` e `make vet`. Se a CLI mudou,
+   roda `make opencli` antes de `make validate`. Marca `[x]` nos itens
+   implementados e testados da spec.
 
 ## Exemplo
 
@@ -63,85 +67,159 @@ autoriza `GET /instance/all`, que lista as instâncias com `name`, `token` e
 admintoken vai para o cofre. O token da instância é resolvido em memória
 pelo nome recebido em `--instance <nome>`.
 
-A setting entra em `SETTINGS_SCHEMA`. Você grava a URL real com
+A setting entra em `settingsSchema`. Você grava a URL real com
 `mycli config set uazapi.baseUrl https://minhaloja.uazapi.com`.
 
-```ts
+```go
 {
-  key: "uazapi.baseUrl",
-  type: "string",
-  default: "https://subdomain.uazapi.com",
-  description: "Base URL of the uazapi server.",
+    Key:         "uazapi.baseUrl",
+    Type:        SettingString,
+    Default:     "https://subdomain.uazapi.com",
+    Description: "Base URL of the uazapi server.",
 },
 ```
 
-O client fica em `src/api/uazapi.ts`:
+O client fica em `internal/api/uazapi.go`:
 
-```ts
-import { error } from "../app/errors.ts";
-import { getCredential } from "../config/credentials.ts";
-import { getPath, readSettings } from "../config/settings.ts";
+```go
+package api
 
-export interface Instance { name: string; token: string; status: string }
+import (
+    "bytes"
+    "context"
+    "encoding/json"
+    "fmt"
+    "io"
+    "net/http"
+    "net/url"
+    "time"
 
-function baseUrl(): URL {
-  const raw = getPath(readSettings(), "uazapi.baseUrl");
-  let url: URL; try { url = new URL(String(raw)); } catch {
-    throw error.config("uazapi.baseUrl is not a valid URL.", { key: "uazapi.baseUrl" });
-  }
-  const localTest = process.env.NODE_ENV === "test" && url.hostname === "127.0.0.1";
-  if (url.protocol !== "https:" && !localTest) {
-    throw error.config("uazapi.baseUrl must use HTTPS.", { key: "uazapi.baseUrl" });
-  }
-  return url;
+    "github.com/promovaweb/termfy-starter-kit-go/internal/app"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/config"
+)
+
+type Instance struct {
+    Name   string `json:"name"`
+    Token  string `json:"token"`
+    Status string `json:"status"`
 }
 
-async function call(method: "GET" | "POST", path: string, headers: Record<string, string>,
-  body: unknown, retry: boolean): Promise<unknown> {
-  const url = new URL(path, baseUrl());
-  const attempts = retry ? 3 : 1;
-  for (let attempt = 1; attempt <= attempts; attempt++) {
-    let response: Response;
-    try {
-      response = await fetch(url, {
-        method, redirect: "error", signal: AbortSignal.timeout(5000),
-        headers: { ...headers, "content-type": "application/json" },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-    } catch {
-      if (attempt < attempts) { await Bun.sleep(250 * 2 ** attempt); continue; }
-      throw error.network("uazapi request failed.",
-        { service: "uazapi", method, status: null, body: null, attempts: attempt });
+func uazapiBaseURL() (*url.URL, error) {
+    settings, err := config.ReadSettings()
+    if err != nil {
+        return nil, err
     }
-    if (response.status >= 500 && attempt < attempts) {
-      await response.body?.cancel(); await Bun.sleep(250 * 2 ** attempt); continue;
+    raw, _ := config.GetPath(settings, "uazapi.baseUrl")
+    parsed, err := url.Parse(fmt.Sprint(raw))
+    if err != nil || parsed.Host == "" {
+        return nil, app.ErrConfig("uazapi.baseUrl is not a valid URL.", map[string]any{"key": "uazapi.baseUrl"})
     }
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw error.network(`uazapi returned HTTP ${response.status}.`,
-        { service: "uazapi", method, status: response.status, body: "[omitted]", attempts: attempt });
+    if parsed.Scheme != "https" && parsed.Hostname() != "127.0.0.1" {
+        return nil, app.ErrConfig("uazapi.baseUrl must use HTTPS.", map[string]any{"key": "uazapi.baseUrl"})
     }
-    return response.status === 204 ? null : await response.json();
-  }
-  throw error.network("uazapi request failed.", { service: "uazapi", method, attempts });
+    return parsed, nil
 }
 
-export async function listInstances(): Promise<Instance[]> {
-  const admintoken = getCredential("uazapi.admintoken");
-  const raw = await call("GET", "/instance/all", { admintoken }, undefined, true);
-  if (!Array.isArray(raw)) throw error.network("Unexpected uazapi response.", { service: "uazapi" });
-  return raw.map((item) => ({
-    name: String(item?.name ?? ""), token: String(item?.token ?? ""), status: String(item?.status ?? ""),
-  }));
+func uazapiCall(ctx context.Context, method, path string, headers map[string]string, body any, retry bool, out any) error {
+    base, err := uazapiBaseURL()
+    if err != nil {
+        return err
+    }
+    target := base.ResolveReference(&url.URL{Path: path}).String()
+    attempts := 1
+    if retry {
+        attempts = 3
+    }
+    client := &http.Client{
+        CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+    }
+    for attempt := 1; attempt <= attempts; attempt++ {
+        reqCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+        var reader io.Reader
+        if body != nil {
+            raw, err := json.Marshal(body)
+            if err != nil {
+                cancel()
+                return err
+            }
+            reader = bytes.NewReader(raw)
+        }
+        req, err := http.NewRequestWithContext(reqCtx, method, target, reader)
+        if err != nil {
+            cancel()
+            return err
+        }
+        req.Header.Set("Content-Type", "application/json")
+        for k, v := range headers {
+            req.Header.Set(k, v)
+        }
+        resp, err := client.Do(req)
+        if err != nil {
+            cancel()
+            if attempt < attempts {
+                time.Sleep(time.Duration(250<<attempt) * time.Millisecond)
+                continue
+            }
+            return app.ErrNetwork("uazapi request failed.", map[string]any{
+                "service": "uazapi", "method": method, "status": nil, "body": nil, "attempts": attempt,
+            })
+        }
+        if resp.StatusCode >= 500 && attempt < attempts {
+            resp.Body.Close()
+            cancel()
+            time.Sleep(time.Duration(250<<attempt) * time.Millisecond)
+            continue
+        }
+        if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+            resp.Body.Close()
+            cancel()
+            return app.ErrNetwork(fmt.Sprintf("uazapi returned HTTP %d.", resp.StatusCode), map[string]any{
+                "service": "uazapi", "method": method, "status": resp.StatusCode, "body": "[omitted]", "attempts": attempt,
+            })
+        }
+        if out != nil && resp.StatusCode != http.StatusNoContent {
+            err = json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(out)
+        }
+        resp.Body.Close()
+        cancel()
+        return err
+    }
+    return app.ErrNetwork("uazapi request failed.", map[string]any{"service": "uazapi", "method": method, "attempts": attempts})
 }
 
-/** Sends one text message. No retry: repeating the POST sends it twice. */
-export async function sendText(instance: string, number: string, text: string) {
-  const found = (await listInstances()).find((i) => i.name === instance);
-  if (!found) throw error.notFound(`Instance "${instance}" not found.`, { instance });
-  const token = found.token;
-  await call("POST", "/send/text", { token }, { number, text }, false);
-  return { instance, number, sent: true };
+func ListInstances(ctx context.Context) ([]Instance, error) {
+    admintoken, err := config.GetCredential("uazapi.admintoken")
+    if err != nil {
+        return nil, err
+    }
+    var items []Instance
+    if err := uazapiCall(ctx, http.MethodGet, "/instance/all", map[string]string{"admintoken": admintoken}, nil, true, &items); err != nil {
+        return nil, err
+    }
+    return items, nil
+}
+
+// SendText sends one text message. No retry: repeating the POST sends it twice.
+func SendText(ctx context.Context, instance, number, text string) (map[string]any, error) {
+    items, err := ListInstances(ctx)
+    if err != nil {
+        return nil, err
+    }
+    var token string
+    for _, item := range items {
+        if item.Name == instance {
+            token = item.Token
+            break
+        }
+    }
+    if token == "" {
+        return nil, app.ErrNotFound(fmt.Sprintf("Instance %q not found.", instance), map[string]any{"instance": instance})
+    }
+    payload := map[string]string{"number": number, "text": text}
+    if err := uazapiCall(ctx, http.MethodPost, "/send/text", map[string]string{"token": token}, payload, false, nil); err != nil {
+        return nil, err
+    }
+    return map[string]any{"instance": instance, "number": number, "sent": true}, nil
 }
 ```
 
@@ -175,29 +253,30 @@ error Credential "uazapi.admintoken" not found. Save it with: mycli credentials 
 
 ## Regras que a skill segue
 
-- **Um client por serviço.** O `fetch` fica no client, que devolve objetos
-  tipados, sem o envelope `{ ok, command }`. Assim CLI, TUI e MCP recebem o
-  mesmo erro e o mesmo retry. Cada camada monta a própria apresentação.
-- **Token só pelo cofre.** O client chama `getCredential` com o nome
+- **Um client por serviço.** O `*http.Client` fica no client, que devolve
+  structs tipados, sem o envelope `{ ok, command }`. Assim CLI, TUI e MCP
+  recebem o mesmo erro e o mesmo retry. Cada camada monta a própria
+  apresentação.
+- **Token só pelo cofre.** O client chama `config.GetCredential` com o nome
   literal. Token por argument, option ou campo de tool fica no histórico do
   shell e no log do agente.
-- **Erro de credencial preservado.** O `AppError` de código 4 sobe intacto
+- **Erro de credencial preservado.** O `*app.Error` de código 4 sobe intacto
   para que você receba a orientação de gravar a credencial ausente.
 - **URL validada antes do token.** O protocolo e a origem são conferidos
   antes do envio. HTTP fica restrito ao loopback dos testes, para o token
   não trafegar em texto claro.
-- **Timeout novo a cada tentativa.** `AbortSignal.timeout` é recriado por
-  tentativa, porque um sinal já vencido abortaria a tentativa seguinte.
+- **Timeout novo a cada tentativa.** `context.WithTimeout` é recriado por
+  tentativa, porque um contexto já vencido abortaria a tentativa seguinte.
 - **Retry só no que pode repetir.** GET ganha até três tentativas em falha
   de rede e 5xx. POST de envio fica com uma: repetir enviaria a mensagem
   duas vezes. 401, 403 e 404 viram código 5 sem retry, pois repetir não
   muda o resultado. O 429 segue `Retry-After` dentro do orçamento.
-- **Detalhes sanitizados.** `details` traz serviço, método, status e corpo
+- **Detalhes sanitizados.** `Details` traz serviço, método, status e corpo
   resumido. Token, cookies e headers de autenticação ficam de fora porque
-  `details` aparece no `--json`.
-- **Teste sem rede real.** O dublê roda em `127.0.0.1` com porta 0 e a
-  pasta de configuração é temporária. O teste não depende da API real nem
-  do cofre da pessoa.
+  `Details` aparece no `--json`.
+- **Teste sem rede real.** O dublê roda em `127.0.0.1` com `httptest.NewServer`
+  e a pasta de configuração é temporária. O teste não depende da API real
+  nem do cofre da pessoa.
 
 ## O que ela entrega
 
@@ -206,9 +285,9 @@ da credencial e testes. Pendências aparecem sem valores de credenciais.
 
 | Arquivo | Mudança |
 | --- | --- |
-| `src/api/<service>.ts` | client novo com as funções de domínio |
-| `src/config/settings.ts` | key `<service>.baseUrl` em `SETTINGS_SCHEMA` |
-| `tests/api-<service>.test.ts` | testes com `Bun.serve` em loopback |
+| `internal/api/<service>.go` | client novo com as funções de domínio |
+| `internal/config/settings.go` | key `<service>.baseUrl` em `settingsSchema` |
+| `internal/api/<service>_test.go` | testes com `httptest.NewServer` em loopback |
 | `docs/configuration.md` | key e credencial documentadas |
 | `specs/<spec>.md` | itens `#termfy-api` marcados com `[x]` |
 

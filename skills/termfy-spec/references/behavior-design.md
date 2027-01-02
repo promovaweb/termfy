@@ -36,7 +36,9 @@ kit e omitem a extensão, que segue a linguagem do projeto (veja
 
 - arquivos novos e alterados, com o papel de cada um;
 - a função compartilhada que CLI, MCP e TUI chamam;
-- client HTTP, repositório SQLite e migration, quando houver;
+- o que o sistema guarda: tabela, migration, repositório e prazo dos dados, ou
+  a frase "Não guarda dados";
+- client HTTP, quando houver;
 - dependências novas e o motivo;
 - `AppError` e exit code de cada falha.
 
@@ -50,6 +52,7 @@ kit e omitem a extensão, que segue a linguagem do projeto (veja
 - `mcp/tools/orders`: tool `orders_export`.
 - Sem dependência nova: o CSV é gravado com a escrita de arquivo da
   própria linguagem.
+- Não guarda dados: o arquivo CSV é o resultado.
 - Falha de rede vira `AppError` 5; token ausente, 4.
 ```
 

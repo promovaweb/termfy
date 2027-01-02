@@ -25,52 +25,31 @@ duplicar texto.
 
 ## As peças
 
-**Starter kit.** É um template do GitHub com o esqueleto pronto: o código
+**Starter kit.** É um template do GitHub em Go com o esqueleto pronto: o código
 separado por modo, `docs/` embutida no binário, stubs em `template/`, testes e
-workflows de CI e release. Há um por linguagem:
-[`promovaweb/termfy-starter-kit-bun`](https://github.com/promovaweb/termfy-starter-kit-bun)
-e [`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go).
-Cada um já vem com as skills do
-framework instaladas em `.agents/skills/`.
+workflows de CI e release, em
+[`promovaweb/termfy-starter-kit-go`](https://github.com/promovaweb/termfy-starter-kit-go),
+apoiado nos pacotes de [`promovaweb/go-sdk`](https://github.com/promovaweb/go-sdk).
+Ele já vem com as skills do framework instaladas em `.agents/skills/`.
 
 **Framework.** O repositório
 [`promovaweb/termfy`](https://github.com/promovaweb/termfy) guarda as
 19 skills que ensinam um agente a criar e evoluir um projeto derivado, as
-referências que elas usam (documentação do OpenTUI, da OpenCLI, do MCP) e
+referências que elas usam (documentação da OpenCLI e especificação MCP) e
 este guia, publicado em PDF e EPUB.
 
 **Projeto derivado.** É o repositório que você cria a partir do starter kit,
 renomeando o executável e acrescentando comandos, telas e tools. As atualizações das
 skills chegam pela manutenção conduzida por `termfy-init`.
 
-## Bun ou Go
-
-Os dois kits seguem o mesmo contrato: os mesmos commands, os mesmos códigos de
-saída, o mesmo formato de `--json`, a mesma pasta `~/.<bin>/` e as mesmas
-skills. O que muda é a linguagem do projeto e o que já vem pronto.
-
-| Se você | Comece pelo kit |
-| --- | --- |
-| já trabalha com TypeScript ou quer usar pacotes do npm | Bun |
-| já trabalha com Go ou quer usar bibliotecas de Go | Go |
-| quer um executável menor, sem runtime embutido | Go |
-
-Os dois kits têm os quatro modos: CLI, TUI, MCP e web. A linguagem fica
-registrada em `termfy.toml`, e as skills leem esse arquivo para usar os
-caminhos e os comandos certos.
-
-Os exemplos deste guia usam o kit em Bun. Num projeto em Go, o agente troca os
-comandos pelos equivalentes, como `make validate` no lugar de
-`bun run validate`.
-
 ## Escolhas que o framework já fez
 
-- **Um executável por plataforma**, sem instalar nada na máquina de quem usa.
-  O kit em Bun compila com `bun build --compile`; o kit em Go, com
-  `CGO_ENABLED=0 go build`.
+- **Um executável por plataforma**, sem instalar nada na máquina de quem usa,
+  compilado em Go com `CGO_ENABLED=0 go build`.
 - **Biblioteca de terminal** com layout, mouse e testes que capturam a tela:
-  OpenTUI (`@opentui/core`) em Bun e Bubble Tea em Go.
-- **SDK oficial do MCP** de cada linguagem para o servidor stdio, com schema em
+  Bubble Tea (`charm.land/bubbletea/v2`) e Lip Gloss em Go.
+- **SDK oficial do MCP em Go** (`github.com/modelcontextprotocol/go-sdk`) e
+  pacotes do `promovaweb/go-sdk` para o servidor stdio e HTTP, com schema em
   toda tool.
 - **OpenCLI 0.1** como formato de descrição da CLI, gerado do registro de
   comandos.
@@ -84,6 +63,6 @@ comandos pelos equivalentes, como `make validate` no lugar de
 
 O guia se destina aos desenvolvedores da Promovaweb e aos alunos que
 constroem ferramentas internas, integrações com APIs e utilitários para
-agentes. Você precisa ter familiaridade com terminal e TypeScript para
-acompanhar os exemplos. Para estudar Bun ou MCP do início, consulte a
+agentes. Você precisa ter familiaridade com terminal e Go para
+acompanhar os exemplos. Para estudar Go ou MCP do início, consulte a
 documentação oficial indicada pelas skills.

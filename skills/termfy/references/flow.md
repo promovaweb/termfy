@@ -8,7 +8,7 @@
 | 3. Spec | `termfy-spec` ou `termfy-api-import` | spec da lista, respostas | `specs/NNNN-slug.md` com Goal, Behavior, Design, Surface, Tasks e Tests | **sim**, na primeira spec: aprovar visão macro, lista de specs, commands, screens, tools |
 | 4. Dados | `termfy-config` | keys e credenciais da spec | schema de settings, nomes de credenciais | não |
 | 5. Serviço externo | `termfy-api` | base URL, auth, endpoints | client da API no código do binário | não |
-| 6. Armazenamento | `termfy-database` | tabelas do Design, só quando a spec pede | migrations e repositórios no código do binário | não |
+| 6. Armazenamento | `termfy-database` | o que o sistema guarda, no Design da spec | migrations e repositórios no código do binário | não |
 | 7. Commands | `termfy-cli` ou `termfy-command-set` | itens de Surface | commands, testes, OpenCLI | não |
 | 8. MCP | `termfy-mcp` | commands prontos | tools, resources, prompts | não |
 | 9. TUI | `termfy-tui` | dados dos commands | screens | não |
@@ -25,10 +25,12 @@ Os estágios 3 a 14 se repetem a cada spec da lista.
 ## Binário a partir de uma API (prompt único)
 
 Quando a pessoa cola uma documentação ou um `openapi.yaml` e pede "um
-binário para esta API", o ciclo é o mesmo, com a entrada trocada: o
-estágio 3 roda pela `termfy-api-import`, que lê a documentação inteira,
-mapeia endpoints em resources e mostra a proposta (commands, tools,
-settings e credencial) antes de gravar a spec. Aprovada a spec, os
+binário para esta API", o ciclo é o mesmo, com a entrada trocada: sem
+`CLISPEC.md`, o estágio 2 roda antes, pela `termfy-clispec`, para o
+binário ter a visão macro; o estágio 3 roda pela `termfy-api-import`,
+que lê a documentação inteira, mapeia endpoints em resources e mostra
+a proposta (commands, tools, settings e credencial) antes de gravar a
+spec e registrá-la no índice do `CLISPEC.md`. Aprovada a spec, os
 estágios seguem na ordem: `termfy-api` cria o client com a credencial no
 cofre, `termfy-command-set` gera commands e tools por recurso, e o
 estágio Web confirma que os recursos aparecem sozinhos nas páginas de

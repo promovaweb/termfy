@@ -1,18 +1,21 @@
 # Guardar dados
 
-O esqueleto guarda preferências em `settings.toml` e segredos no cofre.
-Um banco SQLite entra quando a spec descreve registros que precisam
-continuar disponíveis entre execuções, como notas criadas pelo CLI.
-Este capítulo mostra esse caminho com a tabela de
-notas que o starter kit traz como stub em `template/db/`.
+Um binário fica mais útil quando lembra do que já fez: as notas que você
+escreveu, os pedidos que baixou, o resultado da última consulta. Tudo isso
+vai para um banco SQLite, num arquivo só, `~/.<bin>/data.db`, usando
+`modernc.org/sqlite` (Go puro) e os stubs de `template/db/`.
 
-## Quando pedir um banco
+## O que guardar e onde
 
 | Você precisa guardar | Onde fica | Skill |
 | --- | --- | --- |
-| uma preferência (tema, URL, formato) | `settings.toml` | [termfy-config](skills/termfy-config.md) |
-| um token ou senha | `credentials.json`, cifrado | [termfy-config](skills/termfy-config.md) |
-| registros do domínio que crescem com o uso | `~/.<bin>/data.db` | [termfy-database](skills/termfy-database.md) |
+| uma preferência (tema, URL, formato) | setting, em `settings.toml` | [termfy-config](skills/termfy-config.md) |
+| um token ou senha | credencial cifrada, em `credentials.json` | [termfy-config](skills/termfy-config.md) |
+| registros que crescem com o uso | tabela sua, em `data.db` | [termfy-database](skills/termfy-database.md) |
+
+Ao pedir um endpoint, uma tool ou uma opção nova, diga também o que precisa
+continuar disponível amanhã. As skills fazem essa pergunta quando você não
+diz.
 
 Se a necessidade aparecer no meio do trabalho, volte à spec antes. A
 skill de banco recusa criar tabelas que a spec não lista, porque a tabela
@@ -35,7 +38,7 @@ tipos:
 
 ## Tasks
 
-- [ ] Migration `0001-create-notes` e repositório `src/db/notes.ts`
+- [ ] Migration `0001-create-notes` e repositório `internal/db/notes.go`
   `#termfy-database`
 - [ ] Command `notes add` `#termfy-cli`
 ```
@@ -45,45 +48,30 @@ tipos:
 > Use a skill termfy-database para a spec 0003. Copie os stubs de
 > template/db e crie a tabela notes.
 
-A skill copia `database.ts` e o registro de migrations para `src/db/`,
+A skill copia `database.go` e o registro de migrations para `internal/db/`,
 cria a migration da spec e o repositório, liga o repositório aos commands
 e escreve os testes.
 
 ## 3. A migration
 
-Cada mudança de schema é um arquivo novo em `src/db/migrations/`,
-numerado em sequência:
+Cada mudança de schema é um arquivo `.sql` novo em `internal/db/migrations/`,
+numerado em sequência e embutido no binário via `//go:embed`:
 
-```ts
-import type { Migration } from "./index.ts";
-
-export const createNotes: Migration = {
-  version: 1,
-  name: "create_notes",
-  up: `
-    CREATE TABLE notes (
-      id INTEGER PRIMARY KEY,
-      title TEXT NOT NULL,
-      body TEXT NOT NULL DEFAULT '',
-      created_at TEXT NOT NULL
-    ) STRICT;
-    CREATE INDEX notes_created_at ON notes (created_at);
-  `,
-};
+```sql
+CREATE TABLE notes (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX notes_created_at ON notes (created_at);
 ```
 
-O registro `src/db/migrations/index.ts` importa cada arquivo de forma
-estática. Isso é o que faz o SQL entrar no binário compilado: o
-executável roda em máquinas onde o repositório não existe.
+O `//go:embed migrations/*.sql` embute cada arquivo no executável compilado:
+o binário roda em máquinas onde o repositório não existe.
 
-```ts
-import { createNotes } from "./0001-create-notes.ts";
-
-export const migrations: readonly Migration[] = checkMigrations([createNotes]);
-```
-
-`checkMigrations` recusa versão repetida, buraco na sequência e SQL vazio
-quando o módulo carrega. Um erro desses quebra todos os testes na hora,
+`CheckMigrations` recusa versão repetida, buraco na sequência e SQL vazio
+quando o pacote carrega. Um erro desses quebra os testes na hora,
 antes de chegar à release.
 
 O schema evolui com migrations e backup do arquivo existente:
@@ -100,75 +88,83 @@ O schema evolui com migrations e backup do arquivo existente:
 O SQL fica só no repositório. Commands, tools e telas chamam as funções
 dele:
 
-```ts
-/** Inserts a note and returns it with its id. */
-export function addNote(db: Database, input: { title: string; body?: string }, now = new Date()): Note {
-  const row = db.query<NoteRow, { title: string; body: string; createdAt: string }>(
-    "INSERT INTO notes (title, body, created_at) VALUES ($title, $body, $createdAt) RETURNING id, title, body, created_at",
-  ).get({ title: input.title, body: input.body ?? "", createdAt: now.toISOString() });
-  return toNote(row!);
+```go
+func AddNote(conn *sql.DB, title, body string, now time.Time) (Note, error) {
+    var n Note
+    err := conn.QueryRow(
+        "INSERT INTO notes (title, body, created_at) VALUES (?, ?, ?) RETURNING id, title, body, created_at",
+        title, body, now.UTC().Format(time.RFC3339),
+    ).Scan(&n.ID, &n.Title, &n.Body, &n.CreatedAt)
+    return n, err
 }
 
-/** Returns one note or raises NOT_FOUND. */
-export function getNote(db: Database, id: number): Note {
-  const row = db.query<NoteRow, { id: number }>("SELECT id, title, body, created_at FROM notes WHERE id = $id").get({ id });
-  if (!row) throw new AppError(ExitCode.NOT_FOUND, `Note ${id} not found.`);
-  return toNote(row);
+func GetNote(conn *sql.DB, id int64) (Note, error) {
+    var n Note
+    err := conn.QueryRow(
+        "SELECT id, title, body, created_at FROM notes WHERE id = ?",
+        id,
+    ).Scan(&n.ID, &n.Title, &n.Body, &n.CreatedAt)
+    if err == sql.ErrNoRows {
+        return Note{}, app.ErrNotFound(fmt.Sprintf("Note %d not found.", id))
+    }
+    return n, err
 }
 ```
 
-Os parâmetros são nomeados (`$title`), sem concatenar valores no SQL. As
-linhas viram objetos em camelCase (`createdAt`), que é a forma que o
+Os parâmetros usam placeholders `?`, sem concatenar valores no SQL. As
+structs serializam em camelCase (`createdAt`), que é a forma que o
 `--json` devolve. Linha ausente vira `NOT_FOUND`, exit code 6.
 
 ## 5. O command usa o repositório
 
-O command abre o banco no `run` e fecha no `finally`:
+O command abre o banco no `Run` e fecha com `defer`:
 
-```ts
-run: (ctx) => {
-  const db = openDatabase();
-  try {
-    const note = addNote(db, { title: ctx.args[0]!, body: ctx.options.body as string | undefined });
-    return { data: note, text: () => `Saved note ${note.id}.` };
-  } finally {
-    db.close();
-  }
+```go
+Run: func(ctx cli.Context) (cli.Result, error) {
+    conn, err := db.OpenDatabase("", true)
+    if err != nil {
+        return cli.Result{}, err
+    }
+    defer conn.Close()
+    note, err := db.AddNote(conn, ctx.Args[0], ctx.StringOption("body"), time.Now())
+    if err != nil {
+        return cli.Result{}, err
+    }
+    return cli.Result{Data: note, Text: fmt.Sprintf("Saved note %d.", note.ID)}, nil
 },
 ```
 
-`openDatabase()` abre `~/.<bin>/data.db`, liga foreign keys, usa WAL e
+`OpenDatabase` abre `~/.<bin>/data.db`, liga foreign keys, usa WAL e
 aplica as migrations pendentes. Você não precisa rodar nenhum passo
 de instalação: o primeiro command que abre o banco cria o arquivo.
 
-Se a spec pedir, a skill também copia o command `db`, com `db status`
-(versão do schema e migrations pendentes) e `db migrate`.
+Se a spec pedir, a skill também copia o command `db` (`template/db/command.go`),
+com `db status` (versão do schema e migrations pendentes) e `db migrate`.
 
 ## 6. Testes em memória
 
 Cada teste abre o seu banco em memória, sem mexer em `~/.<bin>/`:
 
-```ts
-describe("notes repository", () => {
-  let db: Database;
-  beforeEach(() => { db = openDatabase(":memory:"); });
-  afterEach(() => db.close());
+```go
+func TestNotesRepository(t *testing.T) {
+    conn, err := OpenDatabase(":memory:", true)
+    if err != nil {
+        t.Fatal(err)
+    }
+    defer conn.Close()
 
-  test("adds, lists, reads and removes", () => {
-    const note = addNote(db, { title: "First" }, new Date("2026-11-10T12:00:00.000Z"));
-    expect(listNotes(db)).toEqual([note]);
-    removeNote(db, note.id);
-    expect(listNotes(db)).toEqual([]);
-  });
-
-  test("a database newer than the binary is refused", () => {
-    db.run("PRAGMA user_version = 999");
-    expect(() => migrate(db)).toThrow(AppError);
-  });
-});
+    note, err := AddNote(conn, "First", "", time.Date(2026, 11, 10, 12, 0, 0, 0, time.UTC))
+    if err != nil {
+        t.Fatal(err)
+    }
+    notes, err := ListNotes(conn)
+    if err != nil || len(notes) != 1 || notes[0].ID != note.ID {
+        t.Fatalf("unexpected notes: %v %v", notes, err)
+    }
+}
 ```
 
-Por fim, a skill roda `bun run build` e executa o binário de `dist/` numa
+Por fim, a skill roda `make build` e executa o binário de `dist/` numa
 pasta vazia, com `<BIN>_HOME` temporário. Se o banco for criado ali, as
 migrations estão embutidas.
 

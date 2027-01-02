@@ -27,7 +27,7 @@ servidor MCP nem envolve o documento de `--opencli` em outro JSON.
 
 ## Formatação de texto
 
-Use os helpers de formatação do kit (nomes em `bun/guide.md`, seção
+Use os helpers de formatação do kit (nomes em `go/guide.md`, seção
 "Formatação de texto"):
 
 - tabela de pares alinhados;

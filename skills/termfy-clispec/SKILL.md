@@ -52,10 +52,9 @@ registra o que já foi entregue e cresce quando uma spec é fechada.
    do binário (onde ficam em cada linguagem:
    `../termfy/references/stacks.md`); quando a pessoa quiser mudar a identidade, encaminhe
    para `termfy-brand`.
-6. Armazenamento local não é padrão. Só registre que o binário guarda
-   dados quando a pessoa disser que precisa; nesse caso, anote em
-   `## Purpose` o que é guardado e indique `termfy-database` na spec que
-   criar as tabelas. A subseção `### Storage` entra em Surface quando essa
+6. Descreva o binário como um sistema: diga em `## Purpose` o que ele guarda
+   e para quê, ou que ele só consulta e não guarda dados do domínio. Indique
+   `termfy-database` na spec que criar as tabelas. A subseção `### Storage` entra em Surface quando essa
    spec for fechada.
 7. Prosa em português (ou no idioma da pessoa); nomes de commands, keys,
    tools e screens em inglês, como no código.

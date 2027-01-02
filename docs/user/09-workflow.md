@@ -48,7 +48,7 @@ primeira spec e antes da release.
 No setup, logo depois de clicar em **Use this template**, peça ao agente
 para usar `termfy-init`. Ela aplica a identidade, mantém as skills e passa
 para `termfy-clispec`, confere `--version`, `about --json` e `mcp --list` e
-roda `bun run validate`.
+roda `make validate`.
 
 Em um projeto existente, use a mesma skill no modo de manutenção para
 instalar, atualizar ou reparar as skills, preservando a identidade, o
@@ -124,8 +124,8 @@ segredos expostos e saída indevida no stdout do MCP. Ela verifica os
 contratos de saída, a documentação e os padrões de interface do framework.
 O relatório indica se a spec pode fechar e classifica as falhas por gravidade,
 sem editar. Corrigido o que ela apontou, `termfy-docs` relê
-`bun run dev -- --skill` como um agente leria, corrige a cobertura apontada
-por `bun run docs:check` e regenera `docs/opencli.json`. Com todos os itens
+`go run . --skill` como um agente leria, corrige a cobertura apontada
+por `make docs-check` e regenera `docs/opencli.json`. Com todos os itens
 marcados, o agente fecha a spec pelo fluxo de `termfy-spec`: aplica Surface
 às tabelas do `CLISPEC.md`, troca o status para `done` na spec e no índice
 e registra a data nas Notes do `CLISPEC.md`. A próxima spec da lista volta à etapa 4.

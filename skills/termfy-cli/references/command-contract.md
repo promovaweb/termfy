@@ -1,7 +1,7 @@
 # Contrato de um comando
 
 Um comando é uma definição no registro de commands do kit, com os campos
-abaixo. O tipo e o código de cada linguagem estão em `bun/guide.md`, seção
+abaixo. O tipo e o código estão em `go/guide.md`, seção
 "Contrato de um comando".
 
 | Campo | Obrigatório | Uso |

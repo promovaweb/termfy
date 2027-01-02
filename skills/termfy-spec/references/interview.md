@@ -53,14 +53,16 @@ Altera ou Remove. Mostre a lista à pessoa.
 - Algum serviço externo novo? Endpoint, autenticação, limites de uso,
   paginação.
 - Que credencial ele usa e como a pessoa a obtém?
-- A evolução precisa guardar dados entre execuções? Pergunte só quando o
-  comportamento sugerir (histórico, cache, fila, registro próprio). O
-  padrão é não guardar.
-- Se precisar: que dados, quais consultas, por quanto tempo. O banco fica
-  em `~/.<bin>/data.db` e muda só por migration embutida no binário.
+- O que o sistema precisa lembrar depois que a chamada termina? Leve uma
+  proposta pronta, com a tabela e as colunas, em vez de perguntar no vazio:
+  "guardo as encomendas consultadas por 10 minutos, para a lista abrir
+  rápido?". Aceite "não guardar" como resposta e anote.
+- Quando guarda: que dados, quais consultas, por quanto tempo e quem apaga.
+  Dado que cresce sozinho tem prazo ou limite. O banco fica em
+  `~/.<bin>/data.db` e muda só por migration embutida no binário.
 
-Preenche: credenciais e settings em `## Surface`; com banco, as tabelas
-em Surface (nome, colunas, tipo, chave primária e `NOT NULL`) e as notas
+Preenche: credenciais e settings em `## Surface`; as tabelas
+novas em Surface (nome, colunas, tipo, chave primária e `NOT NULL`) e as notas
 de dados para o Design.
 
 ## 5. Desenho do código

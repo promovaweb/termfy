@@ -13,7 +13,7 @@ Configuração em um cliente:
 ```
 
 No Claude Code: `claude mcp add mycli -- mycli mcp`. Em desenvolvimento,
-sem compilar: `"command": "bun", "args": ["run", "src/main.ts", "mcp"]`.
+sem compilar: `"command": "go", "args": ["run", ".", "mcp"]`.
 
 ## O que o starter kit expõe
 
@@ -23,7 +23,7 @@ sem compilar: `"command": "bun", "args": ["run", "src/main.ts", "mcp"]`.
 | tool | `about` | identidade, runtime, plataforma, pasta de dados, créditos |
 | tool | `exit_codes` | tabela de códigos de saída |
 | tool | `skill` | documentação embutida, inteira ou por tópico |
-| tool | `config_list` | chaves de settings.toml em vigor e o esquema |
+| tool | `config_list` | preferências em vigor e o esquema |
 | tool | `config_get` | valor de uma chave |
 | tool | `credentials_status` | arquivo, origem da chave mestra, quantidade e nomes |
 | resource | `mycli://about` | identidade em JSON |
@@ -43,8 +43,8 @@ iguais.
 ## Regras para tools
 
 - Nome em `snake_case`, `<grupo>_<acao>`.
-- `title`, `description` que diz quando usar e o que devolve, `inputSchema`
-  em Zod com `.describe()` em cada campo.
+- `title`, `description` que diz quando usar e o que devolve, e struct de
+  entrada em Go com tags `json` e `jsonschema` descrevendo cada campo.
 - Para saída estruturada, use `content` em texto e `structuredContent` com
   o mesmo objeto. A tool `skill` devolve apenas texto Markdown.
   Falha prevista devolve `isError: true` com a ação sugerida.
@@ -63,12 +63,13 @@ conteúdo sem executar ações.
 
 ## Adicionar uma tool
 
-1. Copie `template/tool/example.ts` para `src/mcp/tools/<grupo>.ts`.
-2. Implemente reutilizando funções de `src/config/` e coletores do CLI.
-3. Acrescente ao `catalog.tools` e registre em `registerAll`
-   (`src/mcp/server.ts`).
-4. Teste em `tests/mcp.test.ts`, que sobe o binário e conversa pelo `Client`
-   do SDK. Para testar à mão, use `npx @modelcontextprotocol/inspector bun run src/main.ts mcp`.
+1. Copie `template/tool/example.go` para `internal/mcpserver/tools_<grupo>.go`.
+2. Implemente reutilizando funções de `internal/config/` e coletores do CLI.
+3. Registre em `buildToolDefs` (`internal/mcpserver/server.go`).
+4. Teste em `internal/mcpserver/`, que sobe o binário e conversa pelo cliente
+   do SDK oficial (`github.com/modelcontextprotocol/go-sdk`) e pelos helpers
+   do `promovaweb/go-sdk/mcp`. Para testar à mão, use
+   `npx @modelcontextprotocol/inspector go run . mcp`.
 5. Atualize a tabela em `docs/mcp.md`.
 
 A skill `termfy-mcp` traz o contrato de tool, o guia de testes e a

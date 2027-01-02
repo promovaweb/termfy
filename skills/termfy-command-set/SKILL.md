@@ -17,11 +17,9 @@ Apresente cada atalho visível em tamanho normal, na linha do rótulo, com negri
 
 ## Linguagem do projeto
 
-Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
-`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
-pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
-traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
-existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+Confirme `stack = "go"` em `termfy.toml` ou `go.mod` na raiz do projeto.
+Abra `references/go/guide.md` antes de editar: ele traz os caminhos, as APIs
+e os comandos do kit em Go (`termfy-starter-kit-go` + `promovaweb/go-sdk`).
 
 ## Leia antes
 
@@ -78,7 +76,11 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
    teste com a TUI montada. Simule a tecla e o clique da mesma ação. Use
    fixtures locais controladas e a mesma expectativa de domínio nos
    quatro modos. Na web, chame a tool pela API HTTP.
-9. Na web, a família já aparece na tela Tools quando as tools são
+9. Família com `create`, `update` ou `delete` de registros próprios tem
+   tabela e repositório (`termfy-database`), criados antes dos commands. As
+   funções compartilhadas da regra 2 chamam o repositório, e CLI, MCP, TUI e
+   API leem o mesmo dado.
+10. Na web, a família já aparece na tela Tools quando as tools são
    registradas. Se a spec pedir uma página própria, use `termfy-web`.
 
 ## Passos

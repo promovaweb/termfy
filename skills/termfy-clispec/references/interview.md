@@ -45,14 +45,14 @@ começo de `## Purpose`.
 
 - O binário conversa com algum serviço externo? Qual, e com que tipo de
   credencial?
-- Precisa guardar dados entre execuções (histórico, cache, filas, registros
-  próprios)? Pergunte só se as capacidades sugerirem isso; o padrão é não
-  guardar nada além de settings e credenciais.
+- O que o sistema precisa lembrar entre um uso e outro (registros próprios,
+  cache, histórico, filas)? Proponha a partir das capacidades já citadas e
+  aceite "nada além de settings e credenciais".
 - Que preferências a pessoa vai querer ajustar sem editar código?
 
 Preenche: frases em `## Purpose` sobre integrações e armazenamento, e
-anotações em `## Notes` para as specs que vão criar settings, credenciais e,
-quando pedido, banco SQLite (`termfy-database`).
+anotações em `## Notes` para as specs que vão criar settings, credenciais e
+tabelas (`termfy-database`).
 
 ## 5. Limites
 

@@ -1,19 +1,15 @@
 /**
- * Check paths, package scripts, Makefile targets and Go tools cited by the
- * framework skills against the starter kits in sibling folders.
+ * Check paths, Makefile targets and Go tools cited by the framework skills
+ * against the Go starter kit in a sibling folder.
  *
- * Common files (SKILL.md and root references/*.md) are checked against the
- * Bun kit for the common paths they cite (docs/, specs/ and the like).
- * termfy/references/stacks.md is checked column by column against each
- * stack's kit. Each references/<stack>/*.md is checked against the kit of its
- * own stack. A stack whose kit folder is missing is skipped with a warning.
+ * Common files (SKILL.md and root references/*.md), termfy/references/stacks.md
+ * and references/go/*.md are checked against termfy-starter-kit-go.
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 /** Sibling folder of the starter kit for each stack. */
 export const KIT_FOLDERS: Record<string, string> = {
-  bun: "termfy-starter-kit-bun",
   go: "termfy-starter-kit-go",
 };
 
@@ -177,7 +173,7 @@ export function checkStacksTable(
   const fullPath = join(frameworkRoot, STACKS_TABLE);
   if (!existsSync(fullPath)) return { stack: "stacks.md", files: 0, failures: [] };
   const text = readFileSync(fullPath, "utf8");
-  const columns: Record<string, number> = { bun: 1, go: 2 };
+  const columns: Record<string, number> = { go: 1 };
   const failures: string[] = [];
   for (const [stack, col] of Object.entries(columns)) {
     const kitRoot = kitRoots[stack];
@@ -191,20 +187,20 @@ export function checkStacksTable(
 function main(): void {
   const frameworkRoot = resolve(dirname(import.meta.path), "..");
   try {
-    if (process.argv.length > 3) throw new Error("Usage: bun run skills:check-paths [bun-starter-kit-path]");
-    const kitRoot = (stack: string) => stack === "bun" && process.argv[2]
+    if (process.argv.length > 3) throw new Error("Usage: bun run skills:check-paths [go-starter-kit-path]");
+    const kitRoot = (stack: string) => stack === "go" && process.argv[2]
       ? resolve(process.argv[2])
       : resolve(frameworkRoot, "..", KIT_FOLDERS[stack]!);
     const stacksTableFull = join(frameworkRoot, STACKS_TABLE);
     const common = skillFiles(join(frameworkRoot, "skills")).filter((f) => f !== stacksTableFull);
     if (!common.length) throw new Error("No skill files found");
-    const bunKit = kitRoot("bun");
-    if (!existsSync(join(bunKit, "package.json"))) throw new Error(`${bunKit}: starter kit not found`);
+    const goKit = kitRoot("go");
+    if (!existsSync(join(goKit, "go.mod"))) throw new Error(`${goKit}: starter kit not found`);
     const kitRoots: Record<string, string> = Object.fromEntries(
       Object.keys(KIT_FOLDERS).map((stack) => [stack, kitRoot(stack)]),
     );
     const results = [
-      { ...checkStack(frameworkRoot, "bun", bunKit, common), stack: "common" },
+      { ...checkStack(frameworkRoot, "go", goKit, common), stack: "common" },
       checkStacksTable(frameworkRoot, kitRoots),
       ...Object.keys(KIT_FOLDERS).map((stack) => checkStack(frameworkRoot, stack, kitRoot(stack))),
     ];
@@ -218,7 +214,7 @@ function main(): void {
       failed ||= result.failures.length > 0;
       if (!result.failures.length && result.files) {
         const target = result.stack === "common"
-          ? bunKit
+          ? goKit
           : result.stack === "stacks.md"
             ? Object.values(kitRoots).join(", ")
             : kitRoot(result.stack);

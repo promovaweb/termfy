@@ -64,16 +64,16 @@ Para revisar os limites:
 3. A cada bloco respondido, escreve a seção correspondente e mostra o
    trecho para você.
 4. Preenche `## Surface` com o que o esqueleto já entrega, lido do código:
-   `bun run dev -- --opencli` para os commands, `src/tui/screens/index.ts`
-   para as screens, `bun run dev -- mcp --list` para tools, resources e
-   prompts, `SETTINGS_SCHEMA` para as keys e as chamadas a
-   `getCredential()` para as credenciais.
+   `go run . --opencli` para os commands, `internal/tui/screens/registry.go`
+   para as screens, `go run . mcp --list` para tools, resources e
+   prompts, `settingsSchema` para as keys e as chamadas a
+   `config.GetCredential()` para as credenciais.
 5. Monta com você a lista de specs iniciais, uma por capacidade
    entregável, na ordem de entrega. Para cada spec aprovada, grava
    `specs/NNNN-slug.md` com o próximo número livre e `Status: draft`.
    Depois, acrescenta a linha ao índice `## Specs`.
 6. Faz a conferência manual: seções na ordem, identidade igual ao
-   `package.json` e uma linha do índice por arquivo de `specs/`, com título
+   `termfy.toml` e uma linha do índice por arquivo de `specs/`, com título
    e status iguais aos da spec.
 7. Indica a [termfy-spec](termfy-spec.md) para detalhar a primeira spec.
 
@@ -116,7 +116,7 @@ guarda pedidos localmente.
 | --- | --- | --- | --- | --- | --- |
 | `tui` | Open the terminal interface. | `--tab <overview\|about>` | | 8 | |
 | `about` | Show version, executable, runtime and credits. | | `{ bin, title, version, ... }` | | |
-| `config set` | Write a value to settings.toml. | | | 3, 6, 7 | |
+| `config set` | Write a setting. | | | 3, 6, 7 | |
 | `credentials set` | Save or replace a credential. | `--stdin` | | 4, 7, 130 | |
 | `mcp` | Start the MCP server over stdio. | `--list` | | 9 | |
 
@@ -181,7 +181,7 @@ e key que o código registra.
 - **Código antigo entra por uma spec de adoção.** Para registrar algo que
   já existe sem spec, a skill cria uma spec que lista esse código na
   Surface e a fecha. O histórico fica na spec.
-- **Identidade vem do `package.json`.** A linha abaixo do título traz o
+- **Identidade vem do `termfy.toml`.** A linha abaixo do título traz o
   `bin` e a `description`. Para mudar a identidade, a skill encaminha para
   a `termfy-brand`.
 - **Armazenamento local só quando você pede.** O padrão é guardar só

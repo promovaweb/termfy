@@ -2,7 +2,10 @@
 
 ## Formato
 
-`credentials.json` guarda um envelope AES-256-GCM:
+O segredo é gravado num envelope AES-256-GCM. No kit que guarda tudo no
+banco, cada credencial tem o seu, na tabela `credentials` de `data.db`, com o
+nome como dado autenticado. No kit que usa arquivos, um envelope só, em
+`credentials.json`, guarda todos os valores. Os campos do envelope único:
 
 | Campo | Conteúdo |
 | --- | --- |
@@ -12,7 +15,7 @@
 | `tag` | tag de autenticação de 16 bytes em base64 |
 | `data` | JSON `{ name: value }` cifrado, em base64 |
 
-A tag garante integridade: um arquivo editado ou cifrado com outra chave
+A tag garante integridade: um valor editado ou cifrado com outra chave
 falha ao decifrar e o comando encerra com código 4.
 
 ## Chave mestra
@@ -55,7 +58,7 @@ não gravar `master.key`.
   cofre pode ser decifrado, sem devolver valores. O status do cofre sozinho
   não comprova sua leitura: em falha, ele pode devolver lista vazia.
 
-As funções do kit que fazem cada item estão em `bun/guide.md`, seção
+As funções do kit que fazem cada item estão em `go/guide.md`, seção
 "Regras de código".
 - Testes usam `<BIN>_HOME` apontando para pasta temporária e nunca tocam em
   `~/.<bin>/` da máquina.

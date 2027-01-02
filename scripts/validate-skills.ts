@@ -19,7 +19,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
 /** Stacks with a starter kit, each one a folder under references/. */
-export const STACKS = ["bun", "go"] as const;
+export const STACKS = ["go"] as const;
 
 /** Reference folders that are neither stacks nor third-party copies. */
 export const ALLOWED_REFERENCE_FOLDERS = ["examples", "opencli"];
@@ -32,8 +32,8 @@ export const STACKS_TABLE = join("termfy", "references", "stacks.md");
 
 /**
  * Terms that mark stack-specific text, matched case-insensitively. A path
- * segment such as references/bun/guide.md names the folder, not the stack,
- * and kit names such as termfy-starter-kit-bun are not flagged.
+ * segment such as references/go/guide.md names the folder, not the stack,
+ * and kit names such as termfy-starter-kit-go are not flagged.
  */
 export const STACK_TERMS: { label: string; pattern: RegExp }[] = [
   { label: "bun", pattern: /(?<![\w/-])bun(?![\w/-])/i },

@@ -51,7 +51,7 @@ Para uma evolução que atravessa CLI e MCP:
    frase de propósito e os públicos (você no terminal, o script que
    roda, o agente). O resto vem das entrevistas das outras skills.
 2. Faz o diagnóstico do repositório com `git status --short`,
-   `bun run dev -- --version` e `bun run skills:check`. Lê o
+   `go run . --version` e `make skills-check`. Lê o
    `CLISPEC.md` e o `Status:` de cada arquivo de `specs/` para achar o
    estágio atual.
 3. No esqueleto, chama a [termfy-init](termfy-init.md) e, se houver cor,
@@ -103,7 +103,7 @@ Depois do checkpoint 1, cada marco chega em três linhas:
 ```text
 Pronto: command orders list (Tasks da 0002 marcada).
 Próximo: tool orders_list com a termfy-mcp.
-Teste agora: bun run dev -- orders list --json
+Teste agora: go run . orders list --json
 ```
 
 Os estágios que a skill percorre ficam nesta tabela, resumida da
@@ -159,8 +159,8 @@ No fim, a skill relata:
 - as pendências registradas em `## Notes`;
 - os comandos para você experimentar os quatro modos.
 
-Os arquivos que mudam são os das skills chamadas: `package.json`,
-`CLISPEC.md`, `specs/`, código em `src/`, testes, `docs/` e
+Os arquivos que mudam são os das skills chamadas: `termfy.toml`,
+`CLISPEC.md`, `specs/`, código em `internal/`, testes, `docs/` e
 `CHANGELOG.md`. Commit, tag e GitHub Release só acontecem na etapa da
 `termfy-release`, depois do seu aceite no checkpoint 2.
 

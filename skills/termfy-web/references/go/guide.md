@@ -2,10 +2,17 @@
 
 Complementa o `SKILL.md` com os caminhos e comandos do
 `termfy-starter-kit-go`. O servidor é Go puro, com `net/http`. O app no
-navegador é o mesmo React do kit Bun, com Tailwind 4, Radix, motion e
-lucide-react, e fica em `web/`. O resultado do build é versionado em
-`internal/web/dist/` e embutido no binário: quem compila o projeto usa só o
-Go. O Bun é necessário apenas para quem altera `web/`.
+navegador usa React, Tailwind 4, Radix, motion e lucide-react, e fica em
+`web/`. O resultado do build é versionado em `internal/web/dist/` e embutido
+no binário: quem compila o projeto usa só o Go (`make web` compila o bundle
+via `tools/webbuild`).
+
+Para propagar identidade e isolamento multi-tenant de `internal/server/principal.go`
+para handlers, conectores ou servidores MCP do `promovaweb/go-sdk`, use
+`internal/sdkbridge` (`ContextWithPrincipal`), que popula `github.com/promovaweb/go-sdk/identity`
+e `github.com/promovaweb/go-sdk/tenant` no `context.Context`. Para aplicações
+web independentes, o servidor HTTP unificado está disponível em
+`github.com/promovaweb/go-sdk/server`.
 
 ## Arquivos
 
@@ -114,17 +121,36 @@ ou escreva o próprio efeito, descartando a resposta atrasada.
 4. Acrescente a rota a `fixed` em `openapi.go`, com o schema do corpo. Só
    assim ela aparece no `openapi.json` e no API console.
 5. Acrescente o método em `api`, de `web/lib/api.ts`.
+6. O que a rota precisa lembrar vai para uma tabela do projeto, pela
+   `termfy-database`.
 
 Erros previstos usam `&HTTPError{Status, Code, Message}`.
+
+## Configuração no painel
+
+A página `Settings` mostra tudo o que o binário guarda na tabela
+`settings`, em abas: General, Data, Logs, Backup, Storage e All
+settings. Uma setting nova entra sozinha em All settings. Quando o recurso
+tiver várias, dê a ele uma aba: acrescente o item em `SETTINGS_TABS` e um
+`TabsContent` com `Rows`, em `web/pages/settings.tsx`, filtrando pelo
+prefixo da chave (`under("shop.")`). Segredo continua na página
+`Credentials`.
+
+## Arquivos externos e armazenamento de objetos
+
+Um recurso que precisa guardar imagem, PDF ou vídeo grava o arquivo no
+armazenamento de objetos configurado pelo projeto (como Cloudflare R2) e
+mantém só a chave do objeto na tabela do banco. Guarde credenciais de
+armazenamento no cofre pela `termfy-config`.
 
 ## Desenvolver e conferir
 
 ```bash
 export MYCLI_HOME="$(mktemp -d)"
-make web                                  # grava internal/web/dist/ com o Bun
+make web                                  # grava internal/web/dist/ via tools/webbuild
 go run . serve                            # abre o app com o build atual
 go test ./internal/server/... ./internal/web/...
-make web-check                            # acusa dist/ desatualizado, sem o Bun
+make web-check                            # acusa dist/ desatualizado
 make validate
 ```
 
@@ -138,7 +164,9 @@ uma pasta temporária, para não alterar os usuários reais do binário.
 Os testes HTTP montam o servidor com `server.NewContext` e
 `server.NewHandler`, sobre `httptest` e `<BIN>_HOME` temporário. O roteiro
 `web/tests/browser.mjs` percorre o painel com o Playwright em 360, 768 e
-1440 px, nos dois temas. Acrescente ali a página nova.
+1440 px, nos dois temas; `web/tests/browser-r2.mjs` cobre os arquivos do R2.
+`npm run browser`, em `web/`, roda os dois juntos. Acrescente a página nova ao
+primeiro.
 
 ## Documentação de recursos na web
 

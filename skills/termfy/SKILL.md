@@ -85,7 +85,8 @@ agente dentro da skill, sem exigir que o usuário os rode manualmente.
    screens e tools da primeira spec, e peça aprovação.
 5. Para cada tarefa pendente da spec, na ordem config → api → database →
    cli → mcp → tui → web: `termfy-config`, `termfy-api` quando houver serviço
-   externo, `termfy-database` só quando a spec pede armazenamento,
+   externo, `termfy-database` quando a spec guarda dados (pergunte sempre, pela
+   tabela de `references/stacks.md`),
    `termfy-cli` (ou `termfy-command-set` para uma família
    `recurso verbo`), `termfy-mcp`, `termfy-tui`, `termfy-web`. Cada skill lê o arquivo
    da spec e segue Behavior, Design e Surface. Depois de cada tarefa:

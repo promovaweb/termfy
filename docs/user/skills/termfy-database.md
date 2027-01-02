@@ -1,12 +1,12 @@
 # termfy-database
 
-A `termfy-database` dá ao binário um banco SQLite quando a spec pede que
-ele guarde registros entre execuções. Ela copia os stubs de `template/db/`,
-cria as tabelas por migration, escreve um repositório por tabela e liga
-esse repositório aos commands, tools e screens. No fim, você tem o arquivo
-`~/.<bin>/data.db`, migrations embutidas no executável, testes com banco em
-memória verdes e o binário compilado aplicando o schema fora do
-repositório.
+A `termfy-database` guarda no SQLite o que o seu binário precisa lembrar
+entre execuções. Ela cria as tabelas por migration, escreve um repositório
+por tabela e o liga aos commands, tools, rotas da API, páginas e screens. O
+banco já existe no kit em Go e a skill acrescenta as suas tabelas. No fim,
+você tem o arquivo `~/.<bin>/data.db`, migrations embutidas no executável,
+testes com banco em memória verdes e o binário compilado aplicando o schema
+fora do repositório.
 
 ## Quando usar
 
@@ -18,12 +18,13 @@ sobreviver ao fim do processo:
 - uma fila de tarefas que o binário processa aos poucos;
 - notas ou registros próprios, criados pelo CLI e lidos pela TUI.
 
-Não use para preferências nem para segredos. Preferência é key de
-`settings.toml`, declarada pela [termfy-config](termfy-config.md). Token e
+Não use para preferências nem para segredos. Preferência é setting,
+declarada pela [termfy-config](termfy-config.md). Token e
 senha vão para o cofre, também pela `termfy-config`. Se a necessidade de
 guardar registros aparecer no meio de outra tarefa, volte à
 [termfy-spec](termfy-spec.md) para registrar a mudança antes de implementar.
-O esqueleto recebe o banco apenas quando você solicita esse armazenamento.
+As skills que criam commands, tools e endpoints perguntam o que precisa ficar
+guardado e chamam esta quando a resposta pede uma tabela.
 
 ## Como pedir
 
@@ -48,105 +49,96 @@ Para levar o repositório aos quatro modos:
 1. Roda `git status --short` e lê a spec aberta em `specs/`. Ela confere que
    a seção Surface lista as tabelas com colunas e que o Design descreve a
    migration. Se faltar, ela devolve o trabalho à `termfy-spec`.
-2. Na primeira vez no projeto, copia `template/db/database.ts` para
-   `src/db/database.ts` e `template/db/migrations/index.ts` para
-   `src/db/migrations/index.ts`, trocando os imports `../../src/` por `../`.
-3. Troca o import da migration de notes no `index.ts` pela primeira
-   migration da spec. A tabela de exemplo só fica quando a spec pede.
-4. Cria a migration em `src/db/migrations/NNNN-<name>.ts`, com a próxima
-   versão. Em seguida, registra a migration no `index.ts`.
-5. Cria o repositório de cada tabela em `src/db/<resource>.ts`, a partir de
-   `template/db/repository.ts`.
-6. Quando a spec pede `db status` e `db migrate`, copia
-   `template/db/command.ts` para `src/cli/commands/db.ts` e registra em
-   `src/cli/commands.ts`.
-7. Liga o repositório aos commands, tools e screens: abre o banco no `run`
-   e fecha em `finally`.
-8. Escreve os testes em `tests/<resource>.test.ts`, a partir de
-   `template/db/example-test.ts`.
-9. Documenta o banco em `docs/configuration.md` e os commands novos em
+2. Se o projeto ainda não ativou o pacote `internal/db/`, copia
+   `template/db/database.go` e `template/db/command.go` para o projeto e
+   remove a build tag `//go:build termfytemplate`.
+3. Cria a migration em `internal/db/migrations/NNNN-<name>.sql`, a partir de
+   `template/db/migrations/0001-create-notes.sql`, com a próxima versão. O
+   `go:embed` inclui o arquivo novo sozinho, sem índice para editar.
+4. Cria o repositório de cada tabela em `internal/db/<resource>.go`, a
+   partir de `template/db/repository.go`.
+5. Quando a spec pede `db status` e `db migrate`, registra o command `db`
+   em `internal/cli/commands/root.go`.
+6. Liga o repositório aos commands, tools, rotas e screens: abre o banco na
+   operação e usa transação imediata (`BEGIN IMMEDIATE`) nas escritas que
+   leem antes de gravar.
+7. Escreve os testes em `internal/db/<resource>_test.go`, a partir de
+   `template/db/repository_test.go`.
+8. Documenta o banco em `docs/configuration.md` e os commands novos em
    `docs/cli.md`.
-10. Roda `bun run build` e executa o binário de `dist/` numa pasta vazia,
-    com `<BIN>_HOME` temporário, para provar que as migrations estão
-    embutidas.
-11. Confere à mão cada tabela de Surface contra os `CREATE TABLE` e
+9. Roda `make build` e executa o binário de `dist/` numa pasta vazia, com
+   `<BIN>_HOME` temporário, para provar que as migrations estão embutidas.
+10. Confere à mão cada tabela de Surface contra os `CREATE TABLE` e
     `ALTER TABLE` das migrations.
-12. Roda `bun run validate` e marca `[x]` nas tarefas `#termfy-database`
+11. Roda `make validate` e marca `[x]` nas tarefas `#termfy-database`
     concluídas na spec.
 
 ## Exemplo
 
-A spec pede uma tabela de notas. A migration é o stub
-`0001-create-notes.ts`, copiado para `src/db/migrations/`:
+A spec pede uma tabela de notas. A migration é o arquivo
+`internal/db/migrations/0001-create-notes.sql`:
 
-```ts
-import type { Migration } from "./index.ts";
-
-export const createNotes: Migration = {
-  version: 1,
-  name: "create_notes",
-  up: `
-    CREATE TABLE notes (
-      id INTEGER PRIMARY KEY,
-      title TEXT NOT NULL,
-      body TEXT NOT NULL DEFAULT '',
-      created_at TEXT NOT NULL
-    ) STRICT;
-    CREATE INDEX notes_created_at ON notes (created_at);
-  `,
-};
+```sql
+CREATE TABLE notes (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+) STRICT;
+CREATE INDEX notes_created_at ON notes (created_at);
 ```
 
-O registro importa cada migration de forma estática. `checkMigrations()`
-roda na importação e recusa lacuna de versão ou SQL vazio:
+O `go:embed` embute todos os arquivos `.sql` de `internal/db/migrations/` no
+executável. `CheckMigrations()` recusa versão fora de sequência, repetida ou
+SQL vazio.
 
-```ts
-import { createNotes } from "./0001-create-notes.ts";
+O repositório em `internal/db/notes.go` concentra o SQL da tabela. Cada
+função recebe `*sql.DB` aberto e usa parâmetros posicionais:
 
-export const migrations: readonly Migration[] = checkMigrations([createNotes]);
-```
-
-O repositório em `src/db/notes.ts` concentra o SQL da tabela. Cada função
-recebe o `Database` aberto e usa parâmetros nomeados:
-
-```ts
-export function getNote(db: Database, id: number): Note {
-  const row = db.query<NoteRow, { id: number }>(
-    "SELECT id, title, body, created_at FROM notes WHERE id = $id",
-  ).get({ id });
-  if (!row) throw new AppError(ExitCode.NOT_FOUND, `Note ${id} not found.`);
-  return toNote(row);
+```go
+func GetNote(conn *sql.DB, id int64) (Note, error) {
+    var n Note
+    err := conn.QueryRow(
+        "SELECT id, title, body, created_at FROM notes WHERE id = ?",
+        id,
+    ).Scan(&n.ID, &n.Title, &n.Body, &n.CreatedAt)
+    if err == sql.ErrNoRows {
+        return Note{}, app.ErrNotFound(fmt.Sprintf("Note %d not found.", id), nil)
+    }
+    return n, err
 }
 ```
 
-O teste abre um banco `:memory:` por caso. Assim os testes não usam `~/.<bin>/`:
+O teste em `internal/db/notes_test.go` abre um banco `:memory:` por caso.
+Assim os testes não usam `~/.<bin>/`:
 
-```ts
-describe("notes repository", () => {
-  let db: Database;
-  beforeEach(() => { db = openDatabase(":memory:"); });
-  afterEach(() => db.close());
+```go
+func TestNotesRepository(t *testing.T) {
+    conn, err := OpenDatabase(":memory:", true)
+    if err != nil {
+        t.Fatal(err)
+    }
+    defer conn.Close()
 
-  test("adds, lists, reads and removes", () => {
-    const note = addNote(db, { title: "First" }, new Date("2026-11-10T12:00:00.000Z"));
-    expect(listNotes(db)).toEqual([note]);
-    expect(getNote(db, note.id).title).toBe("First");
-    removeNote(db, note.id);
-    expect(listNotes(db)).toEqual([]);
-  });
-
-  test("a database newer than the binary is refused", () => {
-    db.run("PRAGMA user_version = 999");
-    expect(() => migrate(db)).toThrow(AppError);
-  });
-});
+    note, err := AddNote(conn, "First", "")
+    if err != nil {
+        t.Fatal(err)
+    }
+    got, err := GetNote(conn, note.ID)
+    if err != nil || got.Title != "First" {
+        t.Fatalf("expected First, got %+v (%v)", got, err)
+    }
+    if err := RemoveNote(conn, note.ID); err != nil {
+        t.Fatal(err)
+    }
+}
 ```
 
 Meses depois, a spec 0004 pede notas fixadas. A migration 0001 já saiu em
-release, então a skill cria `0002-add-notes-pinned.ts` com
-`ALTER TABLE notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0` e acrescenta
-`addNotesPinned` à lista do `index.ts`. Ao abrir um banco na versão 1,
-`migrate()` copia o arquivo para `data.db.v1.bak` antes de aplicar a 2.
+release, então a skill cria `internal/db/migrations/0002-add-notes-pinned.sql`
+com `ALTER TABLE notes ADD COLUMN pinned INTEGER NOT NULL DEFAULT 0`. Ao
+abrir um banco na versão 1, `Migrate()` copia o arquivo para
+`data.db.<AAAAMMDD-HHMMSS>.bak` antes de aplicar a 2.
 
 A seção Surface da spec lista a tabela. A linha vai para `### Storage`
 do `CLISPEC.md` quando a spec fecha:
@@ -162,32 +154,36 @@ do `CLISPEC.md` quando a spec fecha:
 
 ## Regras que a skill segue
 
-- **Banco previsto na spec.** A pasta `src/db/` só aparece quando a spec
-  descreve os registros a preservar, mantendo SQLite opcional no projeto.
-- **Um arquivo por binário.** O banco fica em `~/.<bin>/data.db`, obtido por
-  `databasePath()`. Com `<BIN>_HOME`, testes e CI usam uma pasta
-  descartável.
-- **Schema muda só por migration.** Uma migration por arquivo, versões a
-  partir de 1, em sequência. Migration publicada não é editada, porque
-  bancos já instalados aplicaram a versão antiga.
-- **Import estático.** O registro importa cada arquivo para o build embutir
-  o SQL. O binário compilado roda onde o repositório não existe, então ler
-  `.sql` do disco quebraria a instalação.
-- **`openDatabase()` aplica as pendentes.** Ele liga foreign keys, usa WAL
+- **Tabela prevista na spec.** Toda tabela aparece na Surface antes de existir.
+  As tabelas reservadas do kit (`settings`, `credentials`, `vault_meta`,
+  `schema_migrations`, `call_log`, `auth_*` e `sqlite_*`) não são alteradas
+  por migrations do projeto.
+- **Um arquivo por binário.** O banco fica em `~/.<bin>/data.db`. Com
+  `<BIN>_HOME`, testes e CI usam uma pasta descartável.
+- **Schema muda só por migration.** Uma migration por arquivo `.sql`,
+  versões a partir de `0001`, em sequência. Migration publicada não é
+  editada, porque bancos já instalados aplicaram a versão antiga.
+- **Migrations embutidas com `go:embed`.** O compilador embute os arquivos
+  `.sql` no executável. O binário compilado roda onde o repositório não
+  existe, então ler `.sql` do disco quebraria a instalação.
+- **`OpenDatabase()` aplica as pendentes.** Ele liga foreign keys, usa WAL
   e aplica cada migration na sua transação. Um banco mais novo que o
   binário é recusado com exit code 3, para que uma versão antiga não grave
   sobre um schema que ela não conhece.
-- **`bun:sqlite`, sem ORM.** O driver incluído no Bun entra no executável,
-  dispensando uma dependência adicional no `package.json`.
+- **`modernc.org/sqlite`, sem CGO e sem ORM.** O driver Go puro já está em
+  `go.mod` e entra no executável compilado com `CGO_ENABLED=0`.
 - **SQL só no repositório.** Commands, tools e screens chamam as mesmas
   funções. Os quatro modos leem e gravam do mesmo jeito.
-- **Segredo fica no cofre.** Token lido por `getCredential()` não vai para
-  tabela, porque `data.db` não é cifrado.
-- **Erros viram `AppError`.** CONFIG (3) para banco ilegível ou schema
-  incompatível, PERMISSION (7) para pasta sem acesso, NOT_FOUND (6) para
-  linha ausente. Você recebe uma mensagem correspondente à falha.
+- **Segredo fica no cofre.** Token lido por `config.GetCredential()` não vai
+  para tabela sua: só as credenciais do kit são cifradas dentro do `data.db`.
+- **Histórico com prazo.** Tabela que só cresce ganha um setting de dias, um
+  command de limpeza ou os dois.
+- **Erros viram `*app.Error`.** `app.ExitConfig` (3) para banco ilegível ou
+  schema incompatível, `app.ExitPermission` (7) para pasta sem acesso,
+  `app.ExitNotFound` (6) para linha ausente. Você recebe uma mensagem
+  correspondente à falha.
 - **Backup no lugar de rollback.** Não há migration de volta. Por isso
-  `migrate()` copia o arquivo com `VACUUM INTO` antes de mudar um schema
+  `Migrate()` copia o arquivo com `VACUUM INTO` antes de mudar um schema
   existente. Para voltar, você fecha o binário e troca `data.db` pelo
   backup.
 - **Tabelas na superfície.** Nenhum script compara o schema com a spec. A
@@ -198,12 +194,12 @@ do `CLISPEC.md` quando a spec fecha:
 No relatório final, a skill lista:
 
 - as tabelas criadas e a versão do schema;
-- os arquivos novos, em geral `src/db/database.ts`,
-  `src/db/migrations/index.ts`, `src/db/migrations/NNNN-<name>.ts`,
-  `src/db/<resource>.ts` e `tests/<resource>.test.ts`;
-- `src/cli/commands/db.ts` e o registro em `src/cli/commands.ts`, quando a
-  spec pede `db status` e `db migrate`;
-- os commands, tools e screens que usam o banco;
+- os arquivos novos, em geral `internal/db/migrations/NNNN-<name>.sql`,
+  `internal/db/<resource>.go` e `internal/db/<resource>_test.go`;
+- `internal/cli/commands/db.go` e o registro em
+  `internal/cli/commands/root.go`, quando a spec pede `db status` e
+  `db migrate`;
+- os commands, tools, rotas e screens que usam o banco;
 - o resultado dos testes e do binário compilado numa pasta vazia;
 - as alterações em `docs/configuration.md` e `docs/cli.md`;
 - os itens `#termfy-database` marcados na spec.

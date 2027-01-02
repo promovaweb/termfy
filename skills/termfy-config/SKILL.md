@@ -1,6 +1,6 @@
 ---
 name: termfy-config
-description: Define a configuração do binário Termfy em arquivos .toml e orienta o uso do cofre cifrado, da chave mestra e das variáveis de ambiente.
+description: Define os settings do binário Termfy, no banco ou em TOML conforme o kit, e orienta o uso do cofre cifrado, da chave mestra e das variáveis de ambiente.
 ---
 
 # Configuração e credenciais
@@ -11,11 +11,9 @@ credenciais, mudar a política da chave mestra ou depurar a pasta
 
 ## Linguagem do projeto
 
-Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
-`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
-pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
-traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
-existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+Confirme `stack = "go"` em `termfy.toml` ou `go.mod` na raiz do projeto.
+Abra `references/go/guide.md` antes de editar: ele traz os caminhos, as APIs
+e os comandos do kit em Go (`termfy-starter-kit-go` + `promovaweb/go-sdk`).
 
 ## Leia antes
 
@@ -33,10 +31,12 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
 
 ## Regras
 
-1. Use a sintaxe TOML e a extensão `.toml` em todo arquivo de configuração
-   próprio do binário. Guarde as preferências em `settings.toml` e os segredos
-   no cofre cifrado. Ao migrar o legado `settings.json`, teste a leitura dos
-   valores existentes e a gravação em TOML.
+1. Settings e credenciais ficam onde o guide da linguagem diz: dentro de
+   `data.db`, com as credenciais cifradas, ou nos arquivos `settings.toml` e
+   `credentials.json`. Use sempre as funções do kit, sem
+   abrir o arquivo nem escrever SQL sobre essas tabelas. Não crie outro
+   arquivo de configuração. Quando um arquivo próprio do projeto for
+   inevitável, ele usa TOML e a extensão `.toml`.
 2. Toda chave de configuração nova entra no schema de settings com tipo,
    padrão e descrição. Sem isso ela é aceita como texto livre e não aparece
    em `config schema`.

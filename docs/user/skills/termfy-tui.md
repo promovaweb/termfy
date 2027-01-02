@@ -1,13 +1,15 @@
 # termfy-tui
 
-A skill `termfy-tui` cria e revisa as screens da TUI do seu binário com a
-API imperativa do OpenTUI Core. Ela monta o layout em células e trata a
-navegação por teclado e por mouse, mantendo o foco no item selecionado. Nas
-telas que consultam serviços, também trata o carregamento assíncrono e libera
-os recursos ao sair da aba.
+A skill `termfy-tui` cria e revisa as screens da TUI do seu binário com
+Bubble Tea (`charm.land/bubbletea/v2`) sobre o canvas próprio em
+`internal/tui/`. Ela monta o layout em células e trata a navegação por
+teclado e por mouse, mantendo o foco no item selecionado. Nas telas que
+consultam serviços, também trata o carregamento assíncrono com `ctx.Async`
+e libera os recursos ao sair da aba.
 No fim, você tem uma screen registrada como aba, com número e ícone, com
 estados de carregando, vazio, erro e pronto, testada por teclas, por clique
-e por frames nas três faixas de largura. A conferência visual cobre as paletas clara e escura do terminal.
+e por frames nas três faixas de largura. A conferência visual cobre as
+paletas clara e escura do terminal.
 
 ## Quando usar
 
@@ -44,26 +46,31 @@ Para revisar uma tela existente:
 
 1. Confere o Git e lê a spec aberta em `specs/`: a screen na Surface, o
    Behavior com teclas e estados, o Design e os itens `#termfy-tui`.
-2. Confere a versão instalada de `@opentui/core` no lock antes de usar
-   qualquer API.
-3. Lê `src/tui/index.ts`, `src/tui/screen.ts`, `src/tui/components.ts`,
-   `src/tui/theme.ts` e `src/tui/screens/index.ts`. Mostra um plano curto
-   com arquivos, comportamentos e verificações.
+2. Confere as versões instaladas de `charm.land/bubbletea/v2`,
+   `charm.land/bubbles/v2`, `charm.land/lipgloss/v2` e
+   `charm.land/glamour/v2` em `go.mod` antes de usar qualquer API.
+3. Lê `internal/tui/screen.go`, `internal/tui/context.go`,
+   `internal/tui/components.go`, `internal/tui/canvas.go`,
+   `internal/tui/theme.go`, `internal/tui/icons.go`, `internal/tui/shell.go`
+   e `internal/tui/screens/registry.go`. Mostra um plano curto com arquivos,
+   comportamentos e verificações.
 4. Escolhe um dos cinco padrões de `references/screen-patterns.md` e adapta
    só o necessário: lista e detalhe, painel de status, formulário por
    diálogos, visualizador de documento e tela de progresso.
-5. Cria `src/tui/screens/<id>.ts`, compõe para `wide`, `medium` e
-   `compact` com `ctx.layout()`, declara `icon` e as `actions` da tela e
-   registra a screen em `src/tui/screens/index.ts`. Para abrir direto na
-   aba, acrescenta o id em `tui.initialTab` de `src/config/settings.ts` e em
-   `--tab` de `src/cli/commands/tui.ts`.
-6. Liga cada comando a uma ação, com tecla, clique e entrada na paleta na
-   mesma função. Testa a lógica isolada, depois a screen com
-   `createTestRenderer` e por fim a navegação com `mountTui`, com tecla,
-   clique e diálogos.
+5. Cria `internal/tui/screens/<id>.go` (a partir de
+   `template/screen/example.go`), compõe para `LayoutWide`, `LayoutMedium`
+   e `LayoutCompact` com `ctx.Layout()`, declara `Icon()` e `Actions()` e
+   registra a screen em `All()` e `IDs` de
+   `internal/tui/screens/registry.go`. Para abrir direto na aba, acrescenta
+   o id em `tui.initialTab` de `internal/config/settings.go`; `--tab` em
+   `internal/cli/commands/tui.go` já usa `screens.IDs`.
+6. Liga cada comando a uma ação (`tui.Action`), com tecla, clique e entrada
+   na paleta na mesma função. Testa a screen com `tui.NewModel` em modo
+   `Manual: true` pelo harness de `internal/tui/harness_test.go`, cobrindo
+   tecla, clique, `Tab`/`Shift+Tab` e diálogos.
 7. Confere as cores do terminal em 60×16, 80×24 e 120×32.
 8. Passa a `references/quality-checklist.md` linha a linha, atualiza
-   `docs/tui.md`, roda `bun run validate` e marca `[x]` nos itens.
+   `docs/tui.md`, roda `make validate` e marca `[x]` nos itens.
 
 ## Padrões de tela e checklist
 
@@ -82,93 +89,106 @@ quando usar, os componentes, as teclas, a composição em `wide`, `medium` e
 `references/quality-checklist.md` é a conferência antes de declarar a tela
 pronta: foco visível, estados vazio, carregando e erro, layout a partir de
 60×16, ação com tecla, clique e paleta, confirmação antes de apagar, toast
-no resultado, resumo em `ctx.status`, contraste nos três temas, glifo só em
-`icons.ts`, segredo fora do frame, `watch` para arquivo lido e timers
-parados em `onLeave` e `onPause`.
+no resultado, resumo em `ctx.Status`, contraste nos temas, glifo só em
+`icons.go`, segredo fora do frame, `Watch()` para arquivo lido e timers
+parados em `OnLeave` e `OnPause`.
 
 ## Exemplo
 
-A screen `orders` recebe a função de carga pela factory. Assim cada
-montagem tem o próprio estado e o teste injeta uma carga local:
+A screen `orders` recebe a função de carga pelo construtor. Assim cada
+instância tem o próprio estado e o teste injeta uma carga local:
 
-```ts
-import { BoxRenderable, TextRenderable } from "@opentui/core";
-import { listPanel } from "../components.ts";
-import type { Screen, ScreenAction, ScreenContext } from "../screen.ts";
-import { listOrders, type Order } from "../../api/shop.ts";
+```go
+package screens
 
-type Load = () => Promise<{ items: Order[] }>;
+import (
+    "context"
+    "fmt"
 
-export function createOrdersScreen(load: Load = () => listOrders({ limit: 50 })): Screen {
-  let root: BoxRenderable | undefined;
-  let status: TextRenderable | undefined;
-  let list: ReturnType<typeof listPanel> | undefined;
-  let orders: Order[] = [];
-  let generation = 0;
+    tea "charm.land/bubbletea/v2"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/api"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/tui"
+)
 
-  const show = (ctx: ScreenContext, items: Order[]) => {
-    if (!root) return;
-    if (list) { root.remove(list.box); list.box.destroyRecursively(); }
-    orders = items;
-    list = listPanel(ctx.renderer, ctx.theme, {
-      title: "Orders",
-      items: items.map((o) => `${o.id}  ${o.status}`),
-      onSelect: (i) => { if (status) status.content = `Order ${orders[i]?.id} selected`; },
-    });
-    root.add(list.box, 0);
-  };
+type ordersLoadedMsg struct {
+    items []api.Order
+    err   error
+}
 
-  const reload = async (ctx: ScreenContext) => {
-    const current = ++generation;
-    if (status) status.content = "Loading orders...";
-    try {
-      const page = await load();
-      if (current !== generation) return;
-      show(ctx, page.items);
-      if (status) status.content = page.items.length ? "Enter selects an order" : "No orders";
-    } catch {
-      if (current === generation && status) status.content = "Unable to load orders. Press r to retry.";
+type OrdersScreen struct {
+    tui.BaseScreen
+    load    func(context.Context) ([]api.Order, error)
+    orders  []api.Order
+    loading bool
+    errMsg  string
+    list    tui.List
+}
+
+func NewOrdersScreen(load func(context.Context) ([]api.Order, error)) *OrdersScreen {
+    if load == nil {
+        load = func(ctx context.Context) ([]api.Order, error) {
+            page, err := api.ListOrders(ctx, api.ListOrdersInput{Limit: 50})
+            return page.Items, err
+        }
     }
-  };
+    return &OrdersScreen{load: load}
+}
 
-  const actions: ScreenAction[] = [
-    { keys: ["up", "k"], label: "↑/k", description: "up", run: () => list?.move(-1) },
-    { keys: ["down", "j"], label: "↓/j", description: "down", run: () => list?.move(1) },
-    {
-      keys: ["return", "enter"],
-      label: "Enter",
-      description: "select",
-      icon: "select",
-      run: () => {
-        const index = list?.selected() ?? -1;
-        if (index >= 0) list?.select(index);
-      },
-    },
-    { keys: ["r"], description: "reload", icon: "refresh", run: (ctx) => { void reload(ctx); } },
-  ];
+func (s *OrdersScreen) ID() string          { return "orders" }
+func (s *OrdersScreen) Title() string       { return "Orders" }
+func (s *OrdersScreen) Icon() tui.IconRole  { return tui.IconList }
+func (s *OrdersScreen) Description() string { return "Shop orders" }
 
-  return {
-    id: "orders",
-    title: "Orders",
-    icon: "list",
-    description: "Shop orders",
-    actions,
-    mount: (ctx) => {
-      root = new BoxRenderable(ctx.renderer, { flexDirection: "column", flexGrow: 1 });
-      status = new TextRenderable(ctx.renderer, { content: "", height: 1, flexShrink: 0, fg: ctx.theme.textDim });
-      root.add(status);
-      ctx.renderer.once("destroy", () => { generation++; });
-      return root;
-    },
-    onEnter: (ctx) => { void reload(ctx); },
-    onLeave: () => { generation++; },
-  };
+func (s *OrdersScreen) reload(ctx *tui.Context) tea.Cmd {
+    s.loading = true
+    s.errMsg = ""
+    return ctx.Async(func() any {
+        items, err := s.load(context.Background())
+        return ordersLoadedMsg{items: items, err: err}
+    })
+}
+
+func (s *OrdersScreen) OnEnter(ctx *tui.Context) tea.Cmd { return s.reload(ctx) }
+
+func (s *OrdersScreen) Update(ctx *tui.Context, msg tea.Msg) tea.Cmd {
+    if loaded, ok := msg.(ordersLoadedMsg); ok {
+        s.loading = false
+        if loaded.err != nil {
+            s.errMsg = "Unable to load orders. Press r to retry."
+            return nil
+        }
+        s.orders = loaded.items
+        labels := make([]string, len(s.orders))
+        for i, o := range s.orders {
+            labels[i] = fmt.Sprintf("%s  %s", o.ID, o.Status)
+        }
+        s.list.SetItems(labels)
+    }
+    return nil
+}
+
+func (s *OrdersScreen) Actions() []tui.Action {
+    return []tui.Action{
+        {Keys: []string{"r"}, Description: "reload", Icon: tui.IconRefresh, Run: s.reload},
+    }
+}
+
+func (s *OrdersScreen) Render(ctx *tui.Context, c *tui.Canvas, area tui.Rect) {
+    if s.loading {
+        tui.StateView(c, area, ctx.Theme(), tui.StateLoading, "Loading orders...", "")
+        return
+    }
+    if s.errMsg != "" {
+        tui.StateView(c, area, ctx.Theme(), tui.StateError, s.errMsg, "")
+        return
+    }
+    tui.ListPanel(c, area, ctx.Theme(), "Orders", &s.list)
 }
 ```
 
-O registro entra em `src/tui/screens/index.ts` como
-`[overviewScreen, createOrdersScreen(), aboutScreen]`. Com `orders` em
-`tui.initialTab` e em `--tab`, a aba abre direto:
+O registro entra em `internal/tui/screens/registry.go` em `All()` e `IDs`.
+Com `orders` em `tui.initialTab` (`internal/config/settings.go`), a aba
+abre direto:
 
 ```bash
 mycli tui --tab orders
@@ -185,65 +205,62 @@ Trecho do frame em 80×24, depois da carga e de uma tecla `j`:
 Enter selects an order
 ```
 
-O teste espera a carga controlada terminar, sem pausa fixa:
+O teste usa o harness de `internal/tui/harness_test.go`, sem pausa fixa:
 
-```ts
-const setup = await createTestRenderer({ width: 80, height: 24 });
-(screens as Screen[]).push(createOrdersScreen(async () => ({
-  items: [{ id: "o1", status: "open" }, { id: "o7", status: "paid" }],
-})));
-const closed = mountTui(setup.renderer, { initialTab: "orders" }, terminalTheme());
-try {
-  await setup.waitForFrame((frame) => frame.includes("o7  paid"));
-  setup.mockInput.pressKey("j");
-  await setup.renderOnce();
-  expect(setup.captureCharFrame()).toContain("> o7  paid");
-  setup.mockInput.pressKey("q");
-  await closed;
-} finally { setup.renderer.destroy(); }
+```go
+func TestOrdersScreenNavigation(t *testing.T) {
+    h := newHarness(t, 80, 24, NewOrdersScreen(func(context.Context) ([]api.Order, error) {
+        return []api.Order{{ID: "o1", Status: "open"}, {ID: "o7", Status: "paid"}}, nil
+    }))
+    h.drainAsync()
+    h.key("j")
+    if !strings.Contains(h.text(), "> o7  paid") {
+        t.Fatalf("expected o7 selected, got:\n%s", h.text())
+    }
+    h.checkGeometry(80, 24)
+}
 ```
 
 ## Regras que a skill segue
 
-- **OpenTUI imperativo.** A aba usa `@opentui/core` direto, sem React ou
-  Solid, porque o host já entrega renderer e tema prontos.
-- **Uma screen por arquivo, com factory.** Estado no escopo do módulo vaza
-  seleção entre duas montagens ou dois testes.
-- **Componentes compartilhados.** `panel`, `table`, `listPanel`,
-  `stateView`, `spinner`, `progressBar`, `link`, `keyValueTable`, `heading`,
-  `dim` e `spacer` mantêm o visual igual entre abas.
-  `spacer(renderer, height)` não recebe tema.
-- **Ação única para tecla, clique e paleta.** Cada comando é uma
-  `ScreenAction` com `keys`, `description`, `icon` e `run`. O botão, a linha
-  de tabela ou de lista e a entrada da paleta chamam a mesma função.
-- **Layout por faixa.** A tela lê `ctx.layout()` e compõe para `wide`,
-  `medium` e `compact`. O shell remonta a tela quando a faixa muda.
-- **Diálogo no lugar de formulário.** Um ou dois campos usam `ctx.prompt`,
-  `ctx.choose` e `ctx.confirm`. Efeito destrutivo usa `danger` e valor oculto
-  usa `secret`.
-- **Resumo e toast.** `ctx.status` mostra o resumo da tela e `ctx.notify`
+- **Bubble Tea v2 sobre o canvas do kit.** Toda tela implementa `tui.Screen`
+  (embutindo `tui.BaseScreen`) e desenha no `*tui.Canvas` em `Render`.
+- **Uma screen por arquivo, com construtor.** Estado no escopo do pacote
+  vaza seleção entre duas instâncias ou dois testes.
+- **Componentes compartilhados.** `tui.Panel`, `tui.Table`, `tui.ListPanel`,
+  `tui.StateView`, `tui.Spinner`, `tui.ProgressBar`, `tui.Link`,
+  `tui.KeyValueTable`, `tui.Button` e `tui.Split` mantêm o visual igual
+  entre abas.
+- **Ação única para tecla, clique e paleta.** Cada comando é um
+  `tui.Action` retornado por `Actions()`. O botão (`tui.ShortcutBadge`), a
+  zona clicável (`c.Zone`) e a entrada da paleta chamam a mesma função.
+- **Layout por faixa.** A tela lê `ctx.Layout()` e compõe para `LayoutWide`,
+  `LayoutMedium` e `LayoutCompact`.
+- **Diálogo no lugar de formulário.** Um ou dois campos usam `ctx.Prompt`,
+  `ctx.Choose`, `ctx.Confirm` e `ctx.Secret`. Efeito destrutivo usa
+  `Danger`.
+- **Resumo e toast.** `ctx.Status` mostra o resumo da tela e `ctx.Notify`
   mostra o resultado de cada ação.
-- **Ícones de `ctx.icons`.** Nenhum glifo de papel fixo na screen; a key
-  `tui.icons` troca o conjunto `nerd`, `unicode` ou `ascii`.
+- **Ícones de `internal/tui/icons.go`.** Nenhum glifo de papel fixo na
+  screen; a key `tui.icons` troca o conjunto `nerd`, `unicode` ou `ascii`.
 - **Mouse e teclado no mesmo efeito.** O clique, o hover e a roda passam
-  pela mesma ação da tecla. O teste usa `setup.mockMouse`.
-- **Cores de `ctx.theme`.** Cor fixa no código quebra uma das paletas. No
-  tema `terminal`, cada cor é uma referência à paleta do terminal.
-- **`mount` síncrono.** `mount` cria os nós. O trabalho ativo começa em
-  `onEnter` e para em `onLeave`.
-- **Arquivo observado.** `watch()` lista os arquivos que a tela lê. O shell
+  pela mesma ação da tecla. O teste usa `h.click`, `h.clickText` e `h.wheel`.
+- **Cores de `ctx.Theme()`.** Cor fixa no código quebra uma das paletas. No
+  tema `terminal`, cada cor sai dos 16 slots ANSI em `DefaultTerminalSlots`
+  ou de `DefaultColor`.
+- **`Render` sem bloqueio.** `Render` só desenha no canvas. Trabalho ativo
+  começa em `OnEnter` com `ctx.Async` e para em `OnLeave`.
+- **Arquivo observado.** `Watch()` lista os arquivos que a tela lê. O shell
   recarrega a tela quando outro processo muda um deles e avisa no toast.
-- **Pausa no foco.** `onPause` para timers e `onResume` retoma. `ctx.motion`
-  governa a animação curta de diálogos e toasts.
-- **Cleanup em `onLeave`.** O shell chama `onLeave` na troca de aba e no
-  encerramento, então pare timers, assinaturas e consultas ali.
-- **A aplicação é dona do renderer.** A screen sai com `ctx.quit()`, sem
-  `process.exit()`, sem outro renderer e sem escrever em stdout.
-- **`onKey` devolve `true` só para tecla consumida.** Assim `q`, `?`, `Tab`,
-  as setas laterais e os dígitos continuam trocando de aba e encerrando.
-- **Respostas antigas descartadas.** O contador de geração impede que uma
-  carga lenta substitua uma mais nova ou altere uma aba que já saiu.
-- **Mensagem própria no erro.** A screen não mostra `String(error)` da API,
+- **Pausa no foco.** `OnPause` para timers e `OnResume` retoma.
+  `ctx.Animate()` governa animações curtas de diálogos e toasts.
+- **Cleanup em `OnLeave`.** O shell chama `OnLeave` na troca de aba e no
+  encerramento, então pare timers e estado transitório ali.
+- **A aplicação é dona do programa.** A screen sai com `ctx.Quit()`, sem
+  `os.Exit()` e sem escrever em stdout.
+- **Respostas antigas descartadas.** `ctx.Async` descarta resultados de
+  telas já deixadas para uma carga lenta não substituir uma mais nova.
+- **Mensagem própria no erro.** A screen não mostra o erro bruto da API,
   que pode trazer detalhes internos do serviço.
 - **Serviço compartilhado.** A screen chama o mesmo client do CLI e do MCP,
   sem duplicar autenticação nem HTTP.
@@ -257,11 +274,10 @@ exercitados.
 
 | Arquivo | Mudança |
 | --- | --- |
-| `src/tui/screens/<id>.ts` | screen nova ou revisada |
-| `src/tui/screens/index.ts` | screen na lista de abas |
-| `src/config/settings.ts` | id em `tui.initialTab`, quando abre direto |
-| `src/cli/commands/tui.ts` | id nos valores de `--tab`, idem |
-| `tests/` | testes com `createTestRenderer` e `mountTui` |
+| `internal/tui/screens/<id>.go` | screen nova ou revisada |
+| `internal/tui/screens/registry.go` | screen em `All()` e `IDs` |
+| `internal/config/settings.go` | id em `tui.initialTab`, quando abre direto |
+| `internal/tui/shell_test.go` e `internal/tui/screens/<id>_test.go` | testes no harness com `tui.NewModel` |
 | `docs/tui.md` | teclas e uso da aba |
 
 ## Próxima skill

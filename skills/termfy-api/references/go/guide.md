@@ -4,6 +4,16 @@ Complementa o `SKILL.md`, o `client-contract.md` e o `client-tests.md` com
 os caminhos, as APIs e os comandos do `termfy-starter-kit-go`. As seções
 seguem a ordem da skill.
 
+## Priorize o Promovaweb Go SDK
+
+Antes de escrever um cliente HTTP do zero no pacote de API do projeto, verifique se o
+sistema externo já existe em `github.com/promovaweb/go-sdk/connectors/<sistema>`
+(Asaas, Orkesio, Hotmart, ClickUp, Chatwoot, Mautic, n8n, Supabase, Brevo,
+HubSpot, Todoist, Eduzz, Herdr e a suíte Composio com 17 serviços). Todos os
+conectores são biblioteca padrão pura do Go, testados offline e compatíveis com
+o cofre do Termfy via `internal/sdkbridge`. Instale a skill oficial com
+`npx skills add promovaweb/go-sdk` para consultar os conectores disponíveis.
+
 ## Destinos
 
 Crie sob `internal/` a pasta nova `api` e o arquivo `<service>.go` dentro

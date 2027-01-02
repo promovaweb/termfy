@@ -63,8 +63,10 @@ e edita os arquivos diretamente.
 6. Use os exit codes da tabela do kit (onde ela fica em cada linguagem:
    `../termfy/references/stacks.md`). Família nova entra como
    tarefa da spec, implementada antes do command que a usa.
-7. Banco de dados não é padrão. Só proponha SQLite quando a pessoa disser
-   que precisa guardar dados entre execuções. Nesse caso, Surface lista as
+7. Toda spec responde o que o sistema precisa lembrar. Use a tabela de
+   `../termfy/references/stacks.md`, seção "O binário é um sistema com
+   banco", proponha as tabelas junto com commands, tools e rotas e registre
+   a resposta no Design, inclusive "não guarda dados". Quando guarda, Surface lista as
    tabelas com colunas e tipos; o Design descreve o arquivo
    `~/.<bin>/data.db`, a migration nova e as funções de repositório; a
    tarefa leva a tag `#termfy-database`.

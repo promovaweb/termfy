@@ -1,11 +1,11 @@
 # termfy-cli
 
 A skill `termfy-cli` cria, altera ou remove commands do CLI do seu binário.
-Ela parte do registry declarativo de `src/cli/registry.ts`: você descreve o
-command uma vez e o mesmo objeto alimenta o parser, o `--help`, o `--json`,
-o `--skill` e o `--opencli`. No fim, você tem o command registrado, testado
-em subprocesso, com saída em texto e em JSON, exit codes fixos e
-`docs/opencli.json` regenerado.
+Ela parte do registry declarativo de `internal/cli/registry.go`: você
+descreve o command uma vez e a mesma struct alimenta o parser, o `--help`, o
+`--json`, o `--skill` e o `--opencli`. No fim, você tem o command
+registrado, testado em subprocesso, com saída em texto e em JSON, exit codes
+fixos e `docs/opencli.json` regenerado.
 
 ## Quando usar
 
@@ -40,48 +40,66 @@ Para um command com interação:
 
 1. Roda `git status --short` e lê a entrada da spec aberta em `specs/`:
    Surface, Behavior, Design e os itens `#termfy-cli`.
-2. Copia `template/command/example.ts` para `src/cli/commands/<nome>.ts` e
-   ajusta os imports para caminhos relativos ao novo local.
-3. Preenche a definição com os nomes da Surface e implementa `run`.
-4. Registra o command em `src/cli/commands.ts`.
-5. Escreve ou ajusta os testes em `tests/cli.test.ts`, com o binário rodando
-   em subprocesso real.
-6. Roda `bun run opencli` e revisa o diff de `docs/opencli.json`.
+2. Copia `template/command/example.go` para
+   `internal/cli/commands/<nome>.go`, remove a build tag
+   `//go:build termfytemplate` e ajusta o pacote para `package commands`.
+3. Preenche a definição com os nomes da Surface e implementa `Run`.
+4. Registra o command no slice `Subcommands` de `Root()` em
+   `internal/cli/commands/root.go`.
+5. Escreve ou ajusta os testes em `internal/cli/commands/cli_test.go`, com o
+   binário compilado rodando em subprocesso real.
+6. Roda `make opencli` e revisa o diff de `docs/opencli.json`.
 7. Atualiza `docs/cli.md` quando o command traz conceito novo. Esse texto
    entra no binário pelo `--skill` no próximo build.
-8. Roda `bun run validate` e marca `[x]` nos itens testados da spec.
+8. Roda `make validate` e marca `[x]` nos itens testados da spec.
 
 ## Exemplo
 
-O command `orders show` recebe o id e chama `getOrder(id)`, do client da
-loja. Um subcommand novo entra nos `subcommands` do agrupador `orders`:
+O command `orders show` recebe o id e chama `api.GetOrder(ctx, id)`, do
+client da loja. Um subcommand novo entra em `Subcommands` do agrupador
+`orders`:
 
-```ts
-import { manifest } from "../../app/manifest.ts";
-import { ExitCode } from "../../app/exit-codes.ts";
-import { error } from "../../app/errors.ts";
-import { table } from "../format.ts";
-import type { Command } from "../registry.ts";
-import { getOrder } from "../../api/shop.ts";
+```go
+package commands
 
-export const showOrderCommand: Command = {
-  name: "show",
-  description: "Show one shop order.",
-  longDescription: "Reads shop.baseUrl from settings.toml and the shop.token credential.",
-  arguments: [{ name: "id", description: "Order identifier, as listed by orders list.", required: true }],
-  exitCodes: [ExitCode.CONFIG, ExitCode.CREDENTIALS, ExitCode.NETWORK_OR_API],
-  examples: [`${manifest.bin} orders show o1`, `${manifest.bin} orders show o1 --json`],
-  run: async (ctx) => {
-    const id = ctx.args[0] as string;
-    if (id.trim() === "") throw error.usage("The order id cannot be empty.");
-    ctx.stderr(`Fetching order ${id}...`);
-    const order = await getOrder(id);
-    return {
-      data: { order },
-      text: () => table([["id", order.id], ["status", order.status]]),
-    };
-  },
-};
+import (
+    "context"
+    "fmt"
+    "strings"
+
+    "github.com/promovaweb/termfy-starter-kit-go/internal/api"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/app"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/cli"
+)
+
+func showOrderCommand() *cli.Command {
+    bin := app.GetManifest().Bin
+    return &cli.Command{
+        Name:            "show",
+        Description:     "Show one shop order.",
+        LongDescription: "Reads the shop.baseUrl setting and the shop.token credential.",
+        Arguments:       []cli.ArgumentDefinition{{Name: "id", Description: "Order identifier, as listed by orders list.", Required: true}},
+        ExitCodes:       []app.ExitCode{app.ExitConfig, app.ExitCredentials, app.ExitNetworkOrAPI},
+        Examples:        []string{bin + " orders show o1", bin + " orders show o1 --json"},
+        Run: func(ctx *cli.Context) (cli.Result, error) {
+            id := strings.TrimSpace(ctx.Args[0])
+            if id == "" {
+                return cli.Result{}, app.ErrUsage("The order id cannot be empty.", nil)
+            }
+            ctx.Stderr(fmt.Sprintf("Fetching order %s...", id))
+            order, err := api.GetOrder(context.Background(), id)
+            if err != nil {
+                return cli.Result{}, err
+            }
+            return cli.Result{
+                Data: map[string]any{"order": order},
+                TextFunc: func() string {
+                    return cli.Table([][2]string{{"id", order.ID}, {"status", order.Status}})
+                },
+            }, nil
+        },
+    }
+}
 ```
 
 O resultado em texto vai para stdout. A linha de progresso vai para stderr,
@@ -119,46 +137,57 @@ $ mycli orders show o1 --json 2>/dev/null; echo "exit $?"
 exit 4
 ```
 
-O teste roda o binário com uma pasta de configuração temporária, como o helper
-`run` de `tests/cli.test.ts`:
+O teste roda o binário compilado com uma pasta de configuração temporária,
+como o helper de `internal/cli/commands/cli_test.go`:
 
-```ts
-test("orders show without the token exits with 4", async () => {
-  const r = await run(["orders", "show", "o1", "--json"]);
-  expect(r.code).toBe(4);
-  expect(JSON.parse(r.stdout).error.name).toBe("CREDENTIALS");
-});
+```go
+func TestOrdersShowWithoutToken(t *testing.T) {
+    res := runCLI(t, "orders", "show", "o1", "--json")
+    if res.Code != int(app.ExitCredentials) {
+        t.Fatalf("expected exit 4, got %d", res.Code)
+    }
+    var env map[string]any
+    if err := json.Unmarshal([]byte(res.Stdout), &env); err != nil {
+        t.Fatal(err)
+    }
+    errObj := env["error"].(map[string]any)
+    if errObj["name"] != "CREDENTIALS" {
+        t.Fatalf("expected CREDENTIALS, got %v", errObj["name"])
+    }
+}
 ```
 
 ## Regras que a skill segue
 
-- **Toda option e todo argument têm `description`.** Ela diz o efeito, os
+- **Toda option e todo argument têm `Description`.** Ela diz o efeito, os
   valores aceitos e o padrão. O mesmo texto aparece no `--help`, no
   `--skill` e no `--opencli`.
-- **`run` devolve `{ data, text }`.** `data` é serializável e estável para
-  scripts. `text` formata o resultado para leitura no terminal.
-- **Falha prevista lança `AppError`.** `error.usage`, `error.config`,
-  `error.credentials`, `error.network`, `error.notFound` e
-  `error.permission` levam ao código certo. O command não chama
-  `process.exit`, porque `src/cli/index.ts` imprime o erro e devolve o código.
+- **`Run` devolve `cli.Result` com `Data` e `TextFunc`.** `Data` é
+  serializável e estável para scripts. `TextFunc` formata o resultado para
+  leitura no terminal.
+- **Falha prevista devolve `*app.Error`.** `app.ErrUsage`, `app.ErrConfig`,
+  `app.ErrCredentials`, `app.ErrNetwork`, `app.ErrNotFound` e
+  `app.ErrPermission` levam ao código certo. O command não chama `os.Exit`,
+  porque o executor do CLI imprime o erro e devolve o código.
 - **Segredo não entra por argument.** Valor digitado na linha de comando
-  fica no histórico do shell. Use `readSecret(label)` ou `--stdin` para
-  gravar com `setCredential()` e `getCredential(name)` para ler.
-- **`interactive: true` só descreve.** O campo não confere o TTY. O `run`
-  verifica `ctx.interactive` e oferece `--stdin` ou `--yes` quando couber.
+  fica no histórico do shell. Use `cli.ReadSecret` ou `--stdin` para gravar
+  com `config.SetCredential()` e `config.GetCredential(name)` para ler.
+- **`Interactive: true` só descreve.** O campo não confere o TTY. O `Run`
+  verifica `ctx.Interactive` e oferece `--stdin` ou `--yes` quando couber.
 - **Stdout só recebe a saída do command.** Progresso e avisos vão para
-  `ctx.stderr`, para o JSON de stdout continuar válido num pipe.
-- **Default resolvido em `run`.** `OptionDefinition.default` é metadado. O
-  parser não o coloca em `ctx.options`, então use
-  `Number(ctx.options.limit ?? 10)`.
-- **Nomes em inglês.** Commands, options e chaves de `data` ficam em inglês,
+  `ctx.Stderr`, para o JSON de stdout continuar válido num pipe.
+- **Default resolvido em `Run`.** `OptionDefinition.Default` é metadado. O
+  parser não o coloca em `ctx.Options`, então `Run` lê
+  `ctx.Options.String("limit")` e aplica o valor padrão.
+- **Nomes em inglês.** Commands, options e chaves de `Data` ficam em inglês,
   com chaves em camelCase.
-- **Campo publicado não muda.** Depois de publicado, um campo de `data`
+- **Campo publicado não muda.** Depois de publicado, um campo de `Data`
   mantém nome e tipo. Para trocar, acrescente um campo novo e remova o
   antigo só em versão major.
 - **Completion e OpenCLI saem do registry.** `completion <shell>` e
   `--opencli` mostram o command novo sem trabalho extra. Se ele depende de
-  algo do ambiente, a verificação entra em `src/cli/commands/doctor.ts`.
+  algo do ambiente, a verificação entra em
+  `internal/cli/commands/doctor.go`.
 
 ## O que ela entrega
 
@@ -167,10 +196,10 @@ com o resultado e exemplos de uso do command em texto e em `--json`.
 
 | Arquivo | Mudança |
 | --- | --- |
-| `src/cli/commands/<nome>.ts` | command novo ou alterado |
-| `src/cli/commands.ts` | registro na raiz, quando o command é novo |
-| `tests/cli.test.ts` | casos em subprocesso real |
-| `docs/opencli.json` | regenerado por `bun run opencli` |
+| `internal/cli/commands/<nome>.go` | command novo ou alterado |
+| `internal/cli/commands/root.go` | registro em `Root()`, quando o command é novo |
+| `internal/cli/commands/cli_test.go` | casos em subprocesso real |
+| `docs/opencli.json` | regenerado por `make opencli` |
 | `docs/cli.md` | conceito novo explicado, quando houver |
 | `specs/<spec>.md` | itens `#termfy-cli` marcados com `[x]` |
 

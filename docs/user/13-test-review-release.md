@@ -14,76 +14,58 @@ Peça:
 > Use a skill termfy-test para cobrir os testes da spec 0001.
 
 A skill lê a seção `## Tests` da spec e escreve um teste para cada item,
-no modo certo. O starter kit já traz um exemplo de cada padrão em
-`tests/`.
+no modo certo. O starter kit já traz um exemplo de cada padrão nos pacotes
+de `internal/`.
 
 | Modo | Como o teste roda | Arquivo de referência |
 | --- | --- | --- |
-| CLI | o binário num subprocesso, com pasta de dados temporária | `tests/cli.test.ts` |
-| MCP | uma conversa real pelo stdio, com o `Client` do SDK | `tests/mcp.test.ts` |
-| TUI | a interface no renderer de teste do OpenTUI, conferida pelo frame | `tests/tui.test.ts` |
-| web | rotas, permissões e login por HTTP, com um servidor em porta livre | `tests/server.test.ts` |
-| config | settings e cofre numa pasta temporária | `tests/config.test.ts` |
+| CLI | o binário num subprocesso, com pasta de dados temporária | `internal/cli/commands/cli_test.go` |
+| MCP | uma conversa real pelo stdio, com o cliente do SDK Go | `internal/mcpserver/integration_test.go` |
+| TUI | a interface no harness de teste do Bubble Tea, conferida pelo frame | `internal/tui/shell_test.go` |
+| web | rotas, permissões e login por HTTP, sobre `httptest` | `internal/server/server_test.go` |
+| config | settings e cofre numa pasta temporária | `internal/config/config_test.go` |
 
 ### CLI num subprocesso
 
-O teste roda `src/main.ts` como você rodaria e confere exit code,
-stdout e stderr. A variável `<BIN>_HOME` aponta para uma pasta
-temporária. Assim o teste não mexe no seu `~/.mycli/`:
+O teste executa o binário compilado para teste e confere exit code,
+stdout e stderr. A variável `<BIN>_HOME` aponta para `t.TempDir()`. Assim
+o teste não mexe no seu `~/.mycli/`:
 
-```ts
-async function run(args: string[], stdin?: string) {
-  const proc = Bun.spawn(["bun", "run", "src/main.ts", ...args], {
-    cwd: join(import.meta.dir, ".."),
-    env: { ...process.env, [HOME_VARIABLE]: dir, NO_COLOR: "1" },
-    stdin: stdin === undefined ? "ignore" : new Response(stdin),
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()]);
-  return { code: await proc.exited, stdout, stderr };
+```go
+func TestConfigGetUnknownKey(t *testing.T) {
+    res := runCLI(t, t.TempDir(), "config", "get", "does.not.exist", "--json")
+    if res.ExitCode != 3 {
+        t.Fatalf("expected exit 3, got %d", res.ExitCode)
+    }
 }
-
-test("config get of an unknown key exits with 3", async () => {
-  const r = await run(["config", "get", "does.not.exist", "--json"]);
-  expect(r.code).toBe(3);
-  expect(JSON.parse(r.stdout).error.name).toBe("CONFIG");
-});
 ```
 
 ### MCP pelo stdio
 
 O teste abre o servidor como um cliente de agente abriria e chama as
-tools pelo protocolo:
+tools pelo protocolo, usando o SDK oficial do MCP em Go:
 
-```ts
-client = new Client({ name: "test", version: "0.0.0" });
-await client.connect(new StdioClientTransport({
-  command: "bun",
-  args: ["run", "src/main.ts", "mcp"],
-  env: { ...(process.env as Record<string, string>), [HOME_VARIABLE]: dir },
-  stderr: "ignore",
-}));
-
-test("credentials_status does not expose values", async () => {
-  const r = await client.callTool({ name: "credentials_status", arguments: {} });
-  expect(Object.keys(r.structuredContent as object)).not.toContain("values");
-});
+```go
+res, err := session.CallTool(ctx, &mcp.CallToolParams{Name: "credentials_status"})
+if err != nil {
+    t.Fatal(err)
+}
+// Confere que nenhum valor secreto foi retornado em structuredContent
 ```
 
-Esse teste pega um problema comum: um `console.log` esquecido escreve
+Esse teste pega um problema comum: um `fmt.Println` esquecido escreve
 texto em stdout, quebra o JSON-RPC e a conversa com o agente cai.
 
 ### TUI pelo frame
 
-O renderer de teste desenha a interface em memória. O teste envia teclas
+O harness de teste desenha a interface em memória. O teste envia teclas
 e confere o texto do frame:
 
-```ts
-const setup = await createTestRenderer({ width: 120, height: 32 });
-mountTui(setup.renderer, {});
-await setup.renderOnce();
-expect(setup.captureCharFrame()).toContain("Overview");
+```go
+h := newHarness(t, 120, 32)
+if !strings.Contains(h.View(), "Overview") {
+    t.Fatalf("expected Overview in frame")
+}
 ```
 
 Com cada teste verde, a skill marca `[x]` no item correspondente de
@@ -109,10 +91,10 @@ correção sugerida.
 Um relatório tem esta forma:
 
 ```text
-1. [P2] src/cli/commands/orders.ts:31 | Sem shop.token, orders list sai com 5 em vez de 4. | Deixar o erro de getCredential subir sem convertê-lo em erro de rede.
-2. [P3] src/api/shop.ts:12 | Comentário em português. | Traduzir para inglês.
+1. [P2] internal/cli/commands/orders.go:31 | Sem shop.token, orders list sai com 5 em vez de 4. | Deixar o erro de config.GetCredential subir sem convertê-lo em erro de rede.
+2. [P3] internal/api/shop.go:12 | Comentário em português. | Traduzir para inglês.
 
-Testes: bun run validate passou (62 testes).
+Testes: make validate passou.
 Conferência manual: orders_list está no código e falta na Surface da spec.
 ```
 
@@ -137,9 +119,9 @@ A skill segue esta ordem:
 
 1. Confere `git status`, a branch e o índice de specs. Uma spec
    `in_progress` com código no repositório indica entrega incompleta.
-2. Atualiza `version` no `package.json` e move as entradas de
+2. Atualiza `version` no `termfy.toml` e move as entradas de
    `Unreleased` para a versão nova no `CHANGELOG.md`.
-3. Roda `bun run opencli` se o registry mudou e `bun run validate`.
+3. Roda `make opencli` se o registry mudou e `make validate`.
 4. Faz o commit `release: mycli v0.2.0` e cria a tag `v0.2.0`.
 5. Envia a `main` e só essa tag.
 6. Acompanha o workflow `release.yml`, que compila os cinco executáveis e

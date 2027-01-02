@@ -6,7 +6,7 @@ Ela também altera os créditos e a aparência da TUI, usando os arquivos
 responsáveis por cada campo. A tabela deste guia mostra essas origens. A skill
 mantém essa fonte em ordem para que `--version`, `about`, a aba About, o
 OpenCLI e o servidor MCP mostrem os mesmos valores. No fim, você tem os
-campos novos aplicados, as superfícies conferidas e o `bun run validate`
+campos novos aplicados, as superfícies conferidas e o `make validate`
 verde.
 
 ## Quando usar
@@ -47,19 +47,19 @@ Para renomear o executável:
 ## O que a skill faz
 
 1. Lê o estado atual com `git status --short` e
-   `bun run dev -- about --json`.
+   `go run . about --json`.
 2. Mostra cada campo que muda, com o valor atual e o proposto lado a lado.
    Depois, espera a sua confirmação.
-3. Aplica os campos no `package.json` (bloco `termfy` e campos raiz). Para
-   créditos, edita `src/app/manifest.ts`. Para cores e glifos, edita
-   `src/tui/theme.ts`.
-4. Se o `bin` mudou, roda `bun run init -- --name <bin>` e ajusta o título
-   e a linha do `bin` no `CLISPEC.md`.
-5. Roda `bun run opencli` e `bun run validate`.
-6. Confere as superfícies: `bun run dev -- --version`,
-   `bun run dev -- about`, `bun run dev -- --help | head`,
-   `bun run dev -- mcp --list` e a aba About no teste `tests/tui.test.ts`
-   (ou `bun run dev` em um terminal).
+3. Aplica os campos no `termfy.toml`. Para créditos, edita
+   `internal/app/manifest.go`. Para cores e glifos, edita
+   `internal/tui/theme.go`.
+4. Se o `bin` mudou, roda `go run ./tools/init --name <bin>` e ajusta o
+   título e a linha do `bin` no `CLISPEC.md`.
+5. Roda `make opencli` e `make validate`.
+6. Confere as superfícies: `go run . --version`,
+   `go run . about`, `go run . --help | head`,
+   `go run . mcp --list` e a aba About nos testes de
+   `internal/tui/shell_test.go` (ou `go run .` em um terminal).
 7. Registra a mudança no `CHANGELOG.md` do projeto.
 
 ## Exemplo
@@ -69,17 +69,17 @@ esta tabela de origens:
 
 | Campo | Onde fica | Onde aparece |
 | --- | --- | --- |
-| `bin` | `termfy.bin` no `package.json` | `~/.<bin>/`, `<BIN>_HOME`, `<bin>://`, `--version`, `--help` |
-| `title` | `termfy.title` | cabeçalho da TUI, aba About, `about`, OpenCLI |
-| `description` | `description` | `--help`, cabeçalho da TUI, OpenCLI, MCP |
-| `author`, `site` | bloco `termfy` | `about`, aba About, OpenCLI |
-| `license` | `license` | `about`, aba About, OpenCLI |
-| créditos | `credits` em `src/app/manifest.ts` | `about`, aba About, tool MCP `about` |
-| paleta | `DEFAULT_TERMINAL_SLOTS` em `src/tui/theme.ts` | toda a TUI |
+| `bin` | `bin` no `termfy.toml` | `~/.<bin>/`, `<BIN>_HOME`, `<bin>://`, `--version`, `--help` |
+| `title` | `title` no `termfy.toml` | cabeçalho da TUI, aba About, `about`, OpenCLI |
+| `description` | `description` no `termfy.toml` | `--help`, cabeçalho da TUI, OpenCLI, MCP |
+| `author`, `site` | `termfy.toml` | `about`, aba About, OpenCLI |
+| `license` | `license` no `termfy.toml` | `about`, aba About, OpenCLI |
+| créditos | `defaultCredits` em `internal/app/manifest.go` | `about`, aba About, tool MCP `about` |
+| paleta | `DefaultTerminalSlots` em `internal/tui/theme.go` | toda a TUI |
 
 Para a cor de marca do primeiro exemplo, a skill altera só os papéis de
 destaque. No tema `terminal`, ela escolhe o slot ANSI mais próximo em
-`DEFAULT_TERMINAL_SLOTS`. O terminal define a cor exibida.
+`DefaultTerminalSlots`. O terminal define a cor exibida.
 
 O relato chega como uma tabela de antes e depois:
 
@@ -88,21 +88,23 @@ Campo              Antes          Depois
 author             Loja Exemplo   Loja Exemplo Ltda
 accent (terminal)  ANSI 4         ANSI 1
 
-Arquivos: package.json, src/tui/theme.ts, docs/opencli.json, CHANGELOG.md
+Arquivos: termfy.toml, internal/tui/theme.go, docs/opencli.json, CHANGELOG.md
 Conferido: --version, about, --help, aba About, mcp --list
 ```
 
 ## Regras que a skill segue
 
-- **Uma fonte de identidade.** Os valores ficam no bloco `termfy` do
-  `package.json` mais `name`, `version`, `description` e `license`. O
-  `src/app/manifest.ts` lê dali e as superfícies leem do manifest. Um
-  valor copiado em outro arquivo fica velho na próxima mudança.
-- **Créditos ficam em `credits`.** Cada crédito tem nome, papel e URL. A
-  skill não remove Bun, OpenTUI e MCP SDK enquanto o binário os usa, porque
-  o crédito descreve o que roda de fato.
-- **Mudar `bin` é um rename.** A skill usa `bun run init -- --name <bin>`,
-  que reescreve `package.json`, `.env.example`, `README.md`, `AGENTS.md`,
+- **Uma fonte de identidade.** Os valores ficam no `termfy.toml` na raiz
+  (`bin`, `title`, `version`, `description`, `author`, `site`, `repository`,
+  `license`, `starter_kit` e `[[links]]`). O `embed.go` embute o arquivo, o
+  `internal/app/manifest.go` carrega dali e as superfícies leem do manifest.
+  Um valor copiado em outro arquivo fica velho na próxima mudança.
+- **Créditos ficam em `defaultCredits`.** Cada crédito tem nome, papel e URL.
+  A skill não remove Go, Cobra, Bubble Tea e MCP Go SDK enquanto o binário
+  os usa, porque o crédito descreve o que roda de fato.
+- **Mudar `bin` é um rename.** A skill usa `go run ./tools/init --name <bin>`,
+  que reescreve `termfy.toml`, `go.mod`, imports nos arquivos `.go`,
+  `Makefile`, `.goreleaser.yaml`, `.env.example`, `README.md`, `AGENTS.md`,
   `CHANGELOG.md` e workflows. A pasta `~/.<bin>/`, o prefixo `<BIN>_` e o
   esquema `<bin>://` mudam junto. A skill avisa que as configurações e as
   credenciais antigas ficam na pasta antiga.
@@ -112,21 +114,22 @@ Conferido: --version, about, --help, aba About, mcp --list
 - **`description` em inglês, abaixo de 80 caracteres.** Ela aparece no
   `--help`, no cabeçalho da TUI e no OpenCLI. Acima disso, o cabeçalho
   corta o texto.
-- **Cores por papel.** A marca escolhe o slot ANSI em `DEFAULT_TERMINAL_SLOTS`. O tema do terminal determina a cor de cada slot.
+- **Cores por papel.** A marca escolhe o slot ANSI em `DefaultTerminalSlots`.
+  O tema do terminal determina a cor de cada slot.
 - **Contraste mínimo de 4.5:1.** A skill confere `text` sobre `surface` e
   `keyText` sobre `keyBackground`. Abaixo disso, a leitura fica difícil em
   vários terminais.
-- **About e `about` mostram o mesmo.** Os dois leem `aboutData()` em
-  `src/cli/commands/about.ts`. Um campo novo entra nessa função e aparece
-  nas duas superfícies.
+- **About e `about` mostram o mesmo.** Os dois leem `AboutData()` em
+  `internal/cli/commands/about.go`. Um campo novo entra nessa função e
+  aparece nas duas superfícies.
 - **Sem logo em ASCII.** O cabeçalho da TUI usa o glifo `▌` mais o título.
-  Para um glifo próprio, a skill troca `glyphs.block` em
-  `src/tui/theme.ts`, que ocupa uma célula em vez de várias linhas.
+  Para um glifo próprio, a skill troca `Glyphs` em
+  `internal/tui/theme.go`, que ocupa uma célula em vez de várias linhas.
 - **OpenCLI regenerado.** Depois de qualquer mudança, a skill roda
-  `bun run opencli`, porque o bloco `info` do `docs/opencli.json` muda junto
-  e o `opencli:check` falharia.
+  `make opencli`, porque o bloco `info` do `docs/opencli.json` muda junto
+  e o `opencli-check` falharia.
 - **`CLISPEC.md` alinhado à mão.** O título, o `bin` e a `description` do
-  `CLISPEC.md` precisam bater com o `package.json`. A skill não altera a
+  `CLISPEC.md` precisam bater com o `termfy.toml`. A skill não altera a
   Surface nem o índice `## Specs`, porque identidade não muda o que o
   binário faz.
 
@@ -139,11 +142,11 @@ A skill relata:
 - as superfícies conferidas;
 - o aviso do rename da pasta `~/.<bin>/` quando o `bin` mudou.
 
-Arquivos que podem mudar: `package.json`, `src/app/manifest.ts`,
-`src/tui/theme.ts`, `src/tui/screens/about.ts` (painel "Standards"),
-`src/cli/commands/about.ts`, `docs/opencli.json`, `CLISPEC.md` e
-`CHANGELOG.md`. No rename, também `.env.example`, `README.md`, `AGENTS.md`
-e os workflows.
+Arquivos que podem mudar: `termfy.toml`, `internal/app/manifest.go`,
+`internal/tui/theme.go`, `internal/tui/screens/about.go` (painel "Standards"),
+`internal/cli/commands/about.go`, `docs/opencli.json`, `CLISPEC.md` e
+`CHANGELOG.md`. No rename, também `go.mod`, `Makefile`, `.goreleaser.yaml`,
+`.env.example`, `README.md`, `AGENTS.md` e os workflows.
 
 ## Próxima skill
 

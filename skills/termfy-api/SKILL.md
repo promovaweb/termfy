@@ -13,11 +13,9 @@ kit; o guide da linguagem diz onde ficam.
 
 ## Linguagem do projeto
 
-Leia `stack` em `termfy.toml`, na raiz do projeto. Sem esse arquivo,
-`go.mod` indica Go e `package.json` indica Bun; com os dois presentes,
-pergunte à pessoa. Abra `references/<stack>/guide.md` antes de editar: ele
-traz os caminhos, as APIs e os comandos daquela linguagem. Se a pasta não
-existir nesta skill, avise que a linguagem ainda não é atendida e pare.
+Confirme `stack = "go"` em `termfy.toml` ou `go.mod` na raiz do projeto.
+Abra `references/go/guide.md` antes de editar: ele traz os caminhos, as APIs
+e os comandos do kit em Go (`termfy-starter-kit-go` + `promovaweb/go-sdk`).
 
 ## Leia antes
 
@@ -61,7 +59,12 @@ existir nesta skill, avise que a linguagem ainda não é atendida e pare.
    client.
 7. Trate paginação e 429 explicitamente. Não faça loops sem teto nem
    percorra todas as páginas quando o pedido solicitar apenas uma.
-8. Use um servidor HTTP local em loopback nos testes. Nenhum teste depende
+8. O client não guarda nada. Quando a spec prevê cache ou sincronização, uma
+   função de domínio chama o client e grava pelo repositório
+   (`termfy-database`), com a data da consulta e o prazo de validade. Diga na
+   resposta quando o dado veio do banco. Nunca grave token, cabeçalho de
+   autenticação ou a resposta inteira sem necessidade.
+9. Use um servidor HTTP local em loopback nos testes. Nenhum teste depende
    da API real ou do cofre da pessoa. Não faça requests ao importar o
    módulo.
 

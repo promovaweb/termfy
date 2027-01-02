@@ -2,7 +2,7 @@
 
 A `termfy-release` publica uma versão do binário derivado. Ela escolhe o
 número pelo SemVer, move as notas de `Unreleased` para a seção da versão no
-`CHANGELOG.md`, roda `bun run validate`, cria o commit e a tag e acompanha o
+`CHANGELOG.md`, roda `make validate`, cria o commit e a tag e acompanha o
 workflow `.github/workflows/release.yml`. No fim, você tem uma GitHub
 Release com os cinco executáveis e o `SHA256SUMS`, mais a prova de que um
 asset baixado responde `--version` com o número publicado.
@@ -51,10 +51,10 @@ Para refazer depois de uma falha:
    `CLISPEC.md`. Escolhe X.Y.Z e confere que a tag não existe com
    `git tag --list "$release_tag"` e
    `git ls-remote --tags origin "refs/tags/$release_tag"`.
-3. Atualiza `version` no `package.json`. Move as notas de `Unreleased` para
+3. Atualiza `version` no `termfy.toml`. Move as notas de `Unreleased` para
    `## [X.Y.Z] - YYYY-MM-DD` no `CHANGELOG.md`.
-4. Roda `bun run opencli` se o registry mudou. Depois roda
-   `bun run validate` e corrige as falhas antes de seguir.
+4. Roda `make opencli` se o registry mudou. Depois roda
+   `make validate` e corrige as falhas antes de seguir.
 5. Revisa o diff e faz o commit `release: <bin> vX.Y.Z` só com os arquivos
    da versão.
 6. Cria a tag `vX.Y.Z` nesse commit e faz push de `main` e da tag
@@ -104,9 +104,9 @@ git push origin main
 git push origin "$release_tag"
 ```
 
-A tag `v0.7.0` dispara o workflow pelo gatilho `v*`. Ele instala as
-dependências, valida, compila com `bun run build:all` e publica estes
-assets, com os nomes definidos em `scripts/build.ts`:
+A tag `v0.7.0` dispara o workflow pelo gatilho `v*`. Ele baixa os módulos,
+valida, compila com `CGO_ENABLED=0` via GoReleaser (`.goreleaser.yaml`, ou
+localmente com `make build-all`) e publica estes assets:
 
 | Alvo | Asset |
 | --- | --- |
@@ -140,7 +140,7 @@ A última linha imprime `mycli 0.7.0`.
   0.x não esconde migração: o changelog descreve a chamada antiga e a nova.
 - **Changelog em português, Keep a Changelog.** Versões anteriores ficam
   como estão. A data é a da publicação real.
-- **Validação antes do envio.** Sem `bun run validate` com exit code 0, não
+- **Validação antes do envio.** Sem `make validate` com exit code 0, não
   há commit de release. O workflow repete essa validação e uma falha após
   a publicação da tag exige outra versão para a correção.
 - **Specs fechadas primeiro.** Uma spec `in_progress` com código no
@@ -166,11 +166,11 @@ No relatório final, a skill informa:
 
 - a versão anterior e a nova, com o motivo do incremento;
 - o commit, a tag e a URL da release;
-- o resultado do `bun run validate` e do workflow;
+- o resultado do `make validate` e do workflow;
 - os nomes dos assets publicados;
 - o resultado da verificação do SHA-256 e do `--version`.
 
-Os arquivos que mudam no repositório são `package.json`, `CHANGELOG.md` e,
+Os arquivos que mudam no repositório são `termfy.toml`, `CHANGELOG.md` e,
 quando o registry mudou, `docs/opencli.json`. Num pedido só de preparação,
 a skill para com esses arquivos prontos e validados, sem commit nem tag. Se
 algo falhar, o relatório diz a etapa e traz o trecho útil do log.

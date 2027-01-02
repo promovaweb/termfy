@@ -11,7 +11,7 @@ requests e os commands receberem a instância por parâmetro.
 | --- | --- | --- |
 | ler a documentação da API | [termfy-api-import](skills/termfy-api-import.md) | Surface e Tests da spec preenchidos |
 | URL e token | [termfy-config](skills/termfy-config.md) | key `uazapi.baseUrl` e credencial `uazapi.admintoken` |
-| client HTTP | [termfy-api](skills/termfy-api.md) | `src/api/uazapi.ts` com timeout, retry e erros |
+| client HTTP | [termfy-api](skills/termfy-api.md) | `internal/api/uazapi.go` com timeout, retry e erros |
 | commands | [termfy-cli](skills/termfy-cli.md) | `instances list`, `instances status`, `messages send` |
 | tools e tela | [termfy-mcp](skills/termfy-mcp.md) e [termfy-tui](skills/termfy-tui.md) | leitura pelo agente e aba Instances |
 
@@ -371,26 +371,28 @@ direto nela.
 
 Nenhum teste chama a uazapi de verdade. A
 [termfy-api](skills/termfy-api.md) sobe um servidor local com
-`Bun.serve`, que responde como a especificação. Depois, aponta
+`httptest.NewServer`, que responde como a especificação. Depois, aponta
 `uazapi.baseUrl` para ele. HTTP sem TLS é aceito só em `127.0.0.1` e
 `localhost`, justamente para esses testes.
 
-```ts
-const server = Bun.serve({
-  port: 0,
-  fetch(req) {
-    const url = new URL(req.url);
-    if (url.pathname === "/instance/all") {
-      if (req.headers.get("admintoken") !== "admin-test") return new Response("{}", { status: 401 });
-      return Response.json([{ id: "1", name: "sales", token: "inst-test", status: "connected" }]);
+```go
+srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+    switch r.URL.Path {
+    case "/instance/all":
+        if r.Header.Get("admintoken") != "admin-test" {
+            w.WriteHeader(http.StatusUnauthorized)
+            return
+        }
+        w.Header().Set("Content-Type", "application/json")
+        _, _ = w.Write([]byte(`[{"id":"1","name":"sales","token":"inst-test","status":"connected"}]`))
+    case "/send/text":
+        sends++
+        w.WriteHeader(http.StatusInternalServerError)
+    default:
+        w.WriteHeader(http.StatusNotFound)
     }
-    if (url.pathname === "/send/text") {
-      sends++;
-      return new Response("{}", { status: 500 });
-    }
-    return new Response("{}", { status: 404 });
-  },
-});
+}))
+defer srv.Close()
 ```
 
 Com esse servidor, os testes de aceite da spec viram verificações

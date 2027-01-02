@@ -90,20 +90,20 @@ dos pedidos abertos. `--status closed` troca o filtro. Com `--json`,
 devolve `{ count, orders[] }`. Sem `shop.token` no cofre, sai com 4 e
 sugere `mycli credentials set shop.token`. Com a API fora do ar depois de
 três tentativas, sai com 5. Na TUI, a screen `orders` mostra a lista em um
-`listPanel`; `↑` e `↓` movem a seleção e `Enter` abre o detalhe. A tool
+`tui.ListPanel`; `↑` e `↓` movem a seleção e `Enter` abre o detalhe. A tool
 `orders_list` recebe `{ status? }`, devolve o mesmo `{ count, orders[] }`
 e marca `isError` quando a API falha.
 
 ## Design
 
-- `shop/orders.ts`: `listOrders(status)`, usada pelo command, pela tool e
-  pela screen.
-- `shop/client.ts`: client HTTP da spec 0001; sem mudança.
-- `cli/commands/orders.ts`: grupo `orders` com o subcommand `list`.
-- `mcp/tools/orders.ts`: tool `orders_list`.
-- `tui/screens/orders.ts`: screen `orders`.
+- `internal/api/shop.go`: `ListOrders(ctx, input)`, usada pelo command,
+  pela tool e pela screen.
+- `internal/cli/commands/orders.go`: grupo `orders` com o subcommand `list`.
+- `internal/mcpserver/tools_orders.go`: tool `orders_list`.
+- `internal/tui/screens/orders.go`: screen `orders`.
 - Sem dependência nova.
-- Token ausente vira `AppError` 4; falha de rede, 5.
+- Token ausente vira `*app.Error` 4 (`app.ExitCredentials`); falha de rede,
+  5 (`app.ExitNetworkOrAPI`).
 
 ## Surface
 
@@ -163,11 +163,11 @@ A spec percorre este ciclo, por edição direta dos arquivos:
   "como se usa"; Design responde "onde e como se constrói". Comentário HTML
   ou texto de exemplo vale como vazio, porque a skill que implementa
   precisaria voltar a perguntar.
-- **Exit codes de `src/app/exit-codes.ts`.** Uma família nova entra como
+- **Exit codes de `internal/app/exitcodes.go`.** Uma família nova entra como
   tarefa da spec, implementada antes do command que a usa. Scripts e
   agentes reagem ao número, então ele precisa existir antes.
-- **Banco só quando você pede.** SQLite entra quando você diz que precisa
-  guardar algo entre execuções. Nesse caso, Surface lista tabelas, colunas
+- **O que precisa ficar guardado.** A entrevista pergunta o que o recurso deve
+  lembrar entre execuções. Quando a resposta pede uma tabela, Surface lista tabelas, colunas
   e tipos. O Design descreve `~/.<bin>/data.db` e a migration nova. A
   tarefa leva a tag `#termfy-database`.
 - **Uma tarefa por entrega, com a tag da skill.** Cada item de `## Tasks`

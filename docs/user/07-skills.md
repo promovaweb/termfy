@@ -19,7 +19,7 @@ lê o `AGENTS.md`, escolhe a skill compatível com a tarefa e segue os passos.
 | `termfy-brand` | ajustar nome, título, descrição, autor, links, créditos e paleta, em todas as superfícies do binário |
 | `termfy-clispec` | entrevistar a pessoa para entender o que o binário precisa fazer e escrever o `CLISPEC.md`, a visão macro única: propósito, públicos, modos, fora de escopo e índice das specs |
 | `termfy-spec` | entrevistar a pessoa a cada evolução e escrever `specs/NNNN-slug.md`: mudanças na superfície, como o binário vai funcionar, como o código deve ser feito, tarefas e testes |
-| `termfy-database` | guardar dados entre execuções em SQLite, só quando a pessoa pede, com migrations embutidas no binário |
+| `termfy-database` | guardar no SQLite o que cada recurso precisa lembrar entre execuções, com migrations embutidas no binário |
 | `termfy-init` | fazer o setup de um binário ou manter as skills de um projeto existente |
 | `termfy-cli` | criar ou alterar comandos, opções, saída, códigos de saída e OpenCLI |
 | `termfy-tui` | criar ou alterar telas, componentes, tema e teclas |
@@ -33,20 +33,18 @@ passos, marcos de progresso e o que relatar ao final. As regras repetem o
 contrato do framework (toda opção documentada, segredos fora de argumentos,
 stdout só para dados), para que o agente não dependa de ter lido o guia.
 
-## Uma skill, mais de uma linguagem
+## Linguagem e guia da skill
 
-O método é o mesmo em qualquer linguagem; os caminhos e as APIs mudam. Por
-isso, o `SKILL.md` traz só o que vale para todo binário Termfy, e o detalhe de
-cada linguagem fica em `references/<stack>/guide.md`. O agente descobre a
-linguagem pelo `termfy.toml`, na raiz do projeto:
+O `SKILL.md` traz o contrato geral de todo binário Termfy, e os caminhos,
+APIs e comandos do kit em Go (`termfy-starter-kit-go` + `promovaweb/go-sdk`)
+ficam em `references/go/guide.md`. O agente confirma o projeto pelo
+`termfy.toml`, na raiz:
 
 ```toml
-stack = "bun"
+stack = "go"
 ```
 
-Um projeto criado antes desse arquivo continua funcionando: sem ele, o agente
-reconhece o `package.json` como projeto em Bun e o `go.mod` como projeto em
-Go. Quando uma skill ainda não atende a linguagem do projeto, ela avisa e para.
+Sem `termfy.toml`, a presença de `go.mod` identifica o projeto em Go.
 
 ## O CLISPEC.md e as specs
 
@@ -84,16 +82,15 @@ marcados, o agente fecha a spec: aplica `Surface` às tabelas do
 `CLISPEC.md`, troca o status para `done` na spec e no índice e registra a
 data em `Notes`.
 
-O esqueleto guarda preferências e credenciais em arquivos. Você pode
-acrescentar um banco para preservar registros entre execuções. Nesse
-caso, `termfy-database` cria `~/.<bin>/data.db` com SQLite, muda o schema
-só por migrations embutidas no binário, faz backup antes de migrar e lista
-as tabelas em `Surface`, que chegam a `### Storage` quando a spec fecha.
+Quando um recurso precisa lembrar de algo entre execuções, a
+`termfy-database` cria a tabela em `~/.<bin>/data.db` com migrations
+embutidas no binário, faz backup antes de migrar e lista as tabelas em
+`Surface`, que chegam a `### Storage` quando a spec fecha.
 
-Nenhum script confere esses documentos. `bun run validate` cobre o código e
+Nenhum script confere esses documentos. `make validate` cobre o código e
 a documentação embutida; a correspondência entre `CLISPEC.md`, specs e
 código é conferida pela leitura, na revisão de `termfy-review`: cada linha
-de `Surface` existe no código, cada `getCredential("<name>")` aparece nas
+de `Surface` existe no código, cada `config.GetCredential("<name>")` aparece nas
 credenciais, as tabelas das migrations batem com `### Storage` e o índice
 tem uma linha por arquivo de `specs/`.
 
@@ -110,11 +107,11 @@ pronto para a seguinte, está no capítulo
 - `termfy-cli`: contrato de comando, saída texto/JSON e o JSON Schema oficial
   da OpenCLI 0.1.
 - `termfy-tui`: o guia de design modern unix, o guia de testes por frame e
-  39 páginas da documentação oficial do OpenTUI 0.8.3.
+  os padrões de Bubble Tea em `references/go/guide.md`.
 - `termfy-mcp`: contrato de tool, guia de testes, princípio de economia de
-  tokens do OpenMCP, documentação do MCP TypeScript SDK 1.x e páginas da
-  especificação MCP (conceitos de servidor, transporte stdio, tools,
-  resources, prompts, segurança local, Inspector e depuração).
+  tokens do OpenMCP, guia do SDK oficial em Go e `promovaweb/go-sdk/mcp` e
+  páginas da especificação MCP (conceitos de servidor, transporte stdio,
+  tools, resources, prompts, segurança local, Inspector e depuração).
 - `termfy-config`: modelo de segurança do cofre e declaração de chaves.
 - `termfy-brand`: onde cada campo da identidade fica e que superfícies o
   leem, mais os papéis da paleta.
@@ -149,9 +146,9 @@ projetos derivados.
 
 ## Compatibilidade
 
-As skills citam caminhos do starter kit (`src/cli/registry.ts`,
-`template/command/example.ts`). A seção "Compatibilidade" do
-guia de cada linguagem declara a faixa do starter kit que ele cobre. Quando o starter kit muda a estrutura, as skills são atualizadas
+As skills citam caminhos do starter kit (`internal/cli/registry.go`,
+`template/command/example.go`). A seção "Compatibilidade" do
+guia de cada skill declara a faixa do starter kit em Go que ele cobre. Quando o starter kit muda a estrutura, as skills são atualizadas
 na mesma janela e as duas versões sobem juntas.
 
 ## Escrever uma skill nova

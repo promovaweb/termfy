@@ -55,9 +55,9 @@ Com exemplos colados:
 1. Roda `git status --short`, lê o `CLISPEC.md` e lista os arquivos de
    `specs/`. Sem `CLISPEC.md`, encaminha para a `termfy-clispec`.
 2. Obtém a documentação. Uma URL é baixada para `tmp/`, fora do controle de
-   versão. Com OpenAPI, lê o arquivo com `bun -e` e percorre `servers`,
-   `paths`, `parameters`, `requestBody`, `responses` e
-   `components.securitySchemes`.
+   versão. Com OpenAPI, lê o arquivo com `jq` ou `go run` usando
+   `encoding/json` e percorre `servers`, `paths`, `parameters`,
+   `requestBody`, `responses` e `components.securitySchemes`.
 3. Monta uma tabela de trabalho com recursos, endpoints, parâmetros,
    autenticação, servers, paginação e erros.
 4. Aplica o mapeamento: agrupa endpoints por recurso, espelha cada command
@@ -112,10 +112,10 @@ o id da mensagem; com `--json`, devolve `{ message }`. Sem
 
 ## Design
 
-- `uazapi/client.ts`: base URL de `uazapi.baseUrl`; header `admintoken`
-  para `GET /instance/all` e header `token` para as rotas da instância.
-- `uazapi/instances.ts`: resolve o `token` da instância pelo nome
-  recebido em `--instance`.
+- `internal/api/uazapi.go`: base URL de `uazapi.baseUrl`; header
+  `admintoken` para `GET /instance/all` e header `token` para as rotas da
+  instância; resolve o `token` da instância pelo nome recebido em
+  `--instance`.
 - Rate limit: conferir os cabeçalhos de retry na especificação.
 
 ## Surface

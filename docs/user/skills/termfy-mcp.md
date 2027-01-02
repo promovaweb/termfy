@@ -3,9 +3,11 @@
 A skill `termfy-mcp` expõe funções do seu binário a agentes de IA pelo
 Model Context Protocol. O servidor roda em `mycli mcp`, sobre stdio, no
 mesmo executável do CLI e da TUI. A skill cria tools, resources e prompts
-com schema Zod, paginação, tratamento de erro e testes pelo `Client` do SDK.
-No fim, você tem a tool registrada, visível em `mcp --list` e na descoberta
-real do protocolo, com resposta em texto e em `structuredContent`.
+com JSON Schema ou structs Go com tags `json` e `jsonschema` (usando o SDK
+oficial do MCP em Go e `promovaweb/go-sdk/mcp`), paginação, tratamento de
+erro e testes pelo `mcp.NewClient` do SDK. No fim, você tem a tool
+registrada, visível em `mcp --list` e na descoberta real do protocolo, com
+resposta em texto e em `structuredContent`.
 
 ## Quando usar
 
@@ -42,68 +44,98 @@ Para uma tool de gravação:
 1. Roda `git status --short` e lê a spec aberta: tools, resources e
    prompts da Surface, com efeito, entrada e saída, mais os itens
    `#termfy-mcp`.
-2. Confere a versão real do SDK e apresenta um plano com interfaces,
-   serviços reutilizados, campos, efeitos e verificações.
-3. Copia `template/tool/example.ts` para `src/mcp/tools/<grupo>.ts`,
-   ajusta os imports e escolhe uma receita em `references/bun/examples/`.
+2. Confere a versão real de `github.com/modelcontextprotocol/go-sdk` em
+   `go.mod` e apresenta um plano com interfaces, serviços reutilizados,
+   campos, efeitos e verificações.
+3. Copia `template/tool/example.go` (ou segue
+   `internal/mcpserver/tools_config.go`) para
+   `internal/mcpserver/tools_<grupo>.go`, removendo a build tag
+   `//go:build termfytemplate`.
 4. Implementa a tool chamando o serviço compartilhado, sem copiar a lógica
    do command.
-5. Registra a função em `registerAll` (`src/mcp/server.ts`). Depois compara
-   o catálogo local com a descoberta real.
-6. Testa com o `Client` do SDK em `tests/mcp.test.ts` e, à mão, com
-   `npx @modelcontextprotocol/inspector bun run src/main.ts mcp`.
-7. Atualiza a tabela de tools em `docs/mcp.md` e a `longDescription` do
-   command `mcp` em `src/cli/commands/mcp.ts`.
-8. Roda `bun run validate` e marca `[x]` nos itens testados da spec.
+5. Acrescenta o grupo de `toolDef` em `buildToolDefs`
+   (`internal/mcpserver/server.go`). Depois compara o catálogo local
+   (`DescribeServer()`) com a descoberta real.
+6. Testa com `mcp.NewClient` em memória
+   (`internal/mcpserver/mcpserver_test.go`) e por stdio
+   (`internal/mcpserver/integration_test.go`) e, à mão, com
+   `npx @modelcontextprotocol/inspector go run . mcp`.
+7. Atualiza a tabela de tools em `docs/mcp.md` e, se a `LongDescription` do
+   command `mcp` em `internal/cli/commands/mcp.go` listar tools pelo nome,
+   inclui a nova.
+8. Roda `make validate` e marca `[x]` nos itens testados da spec.
 
 ## Exemplo
 
-A tool `orders_list` em `src/mcp/tools/orders.ts` projeta só os campos
-públicos e declara o schema de saída:
+A tool `orders_list` em `internal/mcpserver/tools_orders.go` projeta só os
+campos públicos e declara o schema de entrada e de saída:
 
-```ts
-import { z } from "zod";
-import { AppError } from "../../app/errors.ts";
-import { listOrders } from "../../api/shop.ts";
-import type { Registrar } from "../server.ts";
+```go
+package mcpserver
 
-const description =
-  "Use when the user asks about shop orders. Returns up to limit orders " +
-  "(id, status) and nextCursor for the next page. Reads the shop API only.";
+import (
+    "context"
+    "encoding/json"
+    "errors"
 
-export function registerOrdersTools({ server, catalog }: Registrar): void {
-  catalog.tools.push({ name: "orders_list", description });
-  server.registerTool("orders_list", {
-    title: "List orders",
-    description,
-    inputSchema: {
-      limit: z.number().int().min(1).max(50).optional().describe("Maximum number of orders. Default 10."),
-      status: z.enum(["open", "paid", "shipped"]).optional().describe("Only orders with this status."),
-      cursor: z.string().min(1).optional().describe("nextCursor returned by the previous call."),
-    },
-    outputSchema: {
-      count: z.number().int(),
-      orders: z.array(z.object({ id: z.string(), status: z.string() })),
-      nextCursor: z.string().nullable(),
-    },
-    annotations: { readOnlyHint: true, openWorldHint: true },
-  }, async ({ limit, status, cursor }) => {
-    try {
-      const page = await listOrders({ limit: limit ?? 10, status, cursor });
-      const orders = page.items.map((o) => ({ id: o.id, status: o.status }));
-      const d = { count: orders.length, orders, nextCursor: page.nextCursor };
-      return { content: [{ type: "text", text: JSON.stringify(d, null, 2) }], structuredContent: d };
-    } catch (e) {
-      const message = e instanceof AppError ? e.message : "The shop API request failed.";
-      return { content: [{ type: "text", text: message }], isError: true };
+    "github.com/modelcontextprotocol/go-sdk/mcp"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/api"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/app"
+)
+
+const ordersListInputSchema = `{"type":"object","properties":{"limit":{"type":"integer","minimum":1,"maximum":50,"description":"Maximum number of orders. Default 10."},"status":{"type":"string","enum":["open","paid","shipped"],"description":"Only orders with this status."},"cursor":{"type":"string","minLength":1,"description":"nextCursor returned by the previous call."}},"additionalProperties":false}`
+
+const ordersListOutputSchema = `{"type":"object","properties":{"count":{"type":"integer"},"orders":{"type":"array","items":{"type":"object","properties":{"id":{"type":"string"},"status":{"type":"string"}},"required":["id","status"]}},"nextCursor":{"type":["string","null"]}},"required":["count","orders","nextCursor"]}`
+
+func ordersToolDefs() []toolDef {
+    return []toolDef{
+        {
+            name:               "orders_list",
+            title:              "List orders",
+            catalogDescription: "Lists shop orders with limit, status and cursor.",
+            description:        "Use when the user asks about shop orders. Returns up to limit orders (id, status) and nextCursor for the next page. Reads the shop API only.",
+            inputSchema:        ordersListInputSchema,
+            outputSchema:       ordersListOutputSchema,
+            annotations:        readOnly(),
+            handler: func(ctx context.Context, args json.RawMessage) (*mcp.CallToolResult, error) {
+                var in struct {
+                    Limit  int    `json:"limit"`
+                    Status string `json:"status"`
+                    Cursor string `json:"cursor"`
+                }
+                if err := json.Unmarshal(args, &in); err != nil {
+                    return errorResult("Invalid arguments."), nil
+                }
+                if in.Limit <= 0 {
+                    in.Limit = 10
+                }
+                page, err := api.ListOrders(ctx, api.ListOrdersInput{
+                    Limit:  in.Limit,
+                    Status: in.Status,
+                    Cursor: in.Cursor,
+                })
+                if err != nil {
+                    var appErr *app.Error
+                    if errors.As(err, &appErr) {
+                        return errorResult(appErr.Message), nil
+                    }
+                    return errorResult("The shop API request failed."), nil
+                }
+                orders := make([]map[string]string, len(page.Items))
+                for i, o := range page.Items {
+                    orders[i] = map[string]string{"id": o.ID, "status": o.Status}
+                }
+                d := map[string]any{"count": len(orders), "orders": orders, "nextCursor": page.NextCursor}
+                return structuredResult(d, false)
+            },
+        },
     }
-  });
 }
 ```
 
-Em `src/mcp/server.ts`, a função entra em `registerAll` com a linha
-`registerOrdersTools(r);`. O `mcp --list` mostra o catálogo sem abrir o
-transporte:
+Em `internal/mcpserver/server.go`, o grupo entra em `buildToolDefs` com
+`defs = append(defs, ordersToolDefs()...)`. O `mcp --list` mostra o catálogo
+sem abrir o transporte:
 
 ```console
 $ mycli mcp --list
@@ -139,40 +171,56 @@ exceção. O agente lê a orientação e solicita que você grave o token:
 }
 ```
 
-O teste conversa com o servidor real por stdio, como em `tests/mcp.test.ts`:
+O teste conversa com o servidor real em memória ou por stdio, como em
+`internal/mcpserver/mcpserver_test.go`:
 
-```ts
-test("orders_list reports a missing token as isError", async () => {
-  const { tools } = await client.listTools();
-  expect(tools.map((t) => t.name)).toContain("orders_list");
-  const r = await client.callTool({ name: "orders_list", arguments: { limit: 2 } });
-  expect(r.isError).toBe(true);
-});
+```go
+func TestOrdersListMissingToken(t *testing.T) {
+    session := connectInMemory(t)
+    listed, err := session.ListTools(context.Background(), nil)
+    if err != nil {
+        t.Fatal(err)
+    }
+    if !hasTool(listed.Tools, "orders_list") {
+        t.Fatal("orders_list not listed")
+    }
+    res, err := session.CallTool(context.Background(), &mcp.CallToolParams{
+        Name:      "orders_list",
+        Arguments: map[string]any{"limit": 2},
+    })
+    if err != nil || !res.IsError {
+        t.Fatalf("expected IsError=true, got err=%v isError=%v", err, res.IsError)
+    }
+}
 ```
 
 ## Regras que a skill segue
 
 - **Stdout pertence ao JSON-RPC.** Enquanto `mcp` roda, log vai para
-  stderr. Um `console.log` no client HTTP corrompe a conversa.
+  stderr. Um `fmt.Println` no client HTTP corrompe a conversa.
 - **Tool bem descrita.** Nome em `snake_case`, `title`, descrição que diz
-  quando usar e o que devolve, Zod com `.describe()` em cada campo. O
-  agente escolhe a tool só por esse texto.
-- **Mesmo objeto em texto e estrutura.** `content` e `structuredContent`
-  saem do mesmo valor, com `outputSchema` correspondente. Os campos são
-  projetados antes do retorno para não vazar propriedades extras.
-- **Falha prevista vira `isError: true`.** A mensagem é pública e fixa. O
-  SDK pode devolver o texto original de uma exceção, que pode trazer
-  detalhes do serviço.
-- **Credencial lida por dentro.** A tool chama `getCredential` no serviço e
-  não aceita token como argumento, porque o argumento fica no log do host.
-  `credentials_status` mostra nomes e metadados, sem valores.
+  quando usar e o que devolve, `inputSchema` com `description` em cada
+  propriedade (ou struct Go com tags `json` e `jsonschema`). O agente
+  escolhe a tool só por esse texto.
+- **Mesmo objeto em texto e estrutura.** `Content` e `StructuredContent`
+  saem do mesmo valor via `structuredResult`, com `outputSchema`
+  correspondente. Os campos são projetados antes do retorno para não vazar
+  propriedades extras.
+- **Falha prevista vira `IsError: true`.** A mensagem é pública e fixa via
+  `errorResult(message)`. Retornar `err.Error()` bruto sem revisão pode
+  vazar detalhes internos do serviço.
+- **Credencial lida por dentro.** A tool chama `config.GetCredential` no
+  serviço e não aceita token como argumento, porque o argumento fica no log
+  do host. `credentials_status` mostra nomes e metadados, sem valores.
 - **Efeito declarado.** Tool que grava diz isso na descrição e aceita
   `dryRun` quando couber. Um `confirm: true` vindo do modelo não comprova
   sua aprovação.
-- **Anotação não é permissão.** `readOnlyHint` e `openWorldHint` informam o
-  cliente. A verificação de acesso fica no código.
-- **Catálogo e descoberta conferidos.** A tool entra em `catalog.tools`,
-  senão `mcp --list` não a enxerga. O SDK não mantém esse catálogo.
+- **Anotação não é permissão.** `readOnly()`, `IdempotentHint` e
+  `DestructiveHint` informam o cliente e o modo web. A verificação de acesso
+  fica no código.
+- **Catálogo e descoberta conferidos.** A tool entra em `buildToolDefs`,
+  para que `NewServer` e `DescribeServer()` (`mcp --list`) exponham o mesmo
+  conjunto.
 - **Respostas curtas.** A tool devolve o que o agente precisa para a
   próxima ação, com `limit` e `cursor` quando a lista pode crescer.
 - **Registro sem efeito.** Registrar a tool não consulta rede, não exige
@@ -189,12 +237,12 @@ isolada, integração no produto, binário compilado e cliente real.
 
 | Arquivo | Mudança |
 | --- | --- |
-| `src/mcp/tools/<grupo>.ts` | tools novas ou alteradas |
-| `src/mcp/server.ts` | chamada em `registerAll` |
-| `src/mcp/resources/` e `src/mcp/prompts.ts` | quando a spec pede |
-| `tests/mcp.test.ts` | descoberta e chamadas pelo `Client` |
+| `internal/mcpserver/tools_<grupo>.go` | tools novas ou alteradas |
+| `internal/mcpserver/server.go` | inclusão em `buildToolDefs` |
+| `internal/mcpserver/resources.go` e `prompts.go` | quando a spec pede |
+| `internal/mcpserver/mcpserver_test.go` e `integration_test.go` | descoberta e chamadas pelo `mcp.NewClient` |
 | `docs/mcp.md` | tabela de tools |
-| `src/cli/commands/mcp.ts` | `longDescription` com a lista de tools |
+| `internal/cli/commands/mcp.go` | `LongDescription`, quando citar tools pelo nome |
 
 ## Próxima skill
 

@@ -4,18 +4,41 @@ Complementa o `SKILL.md`, o `settings-keys.md` e o `security-model.md` com
 os caminhos, as APIs e os comandos do `termfy-starter-kit-go`. As seções
 seguem a ordem da skill.
 
+Para projetos Go fora do starter kit ou bibliotecas compartilhadas que precisem
+do mesmo cofre cifrado AES-256-GCM, rotação de chave mestra e `settings.toml`,
+use diretamente `github.com/promovaweb/go-sdk/vault`. Dentro do
+`termfy-starter-kit-go`, o pacote `internal/sdkbridge` conecta o cofre local de
+`internal/config` aos módulos do `promovaweb/go-sdk`.
+
+No kit em Go não existe arquivo de configuração de quem usa o binário. Os
+settings ficam na tabela `settings` de `~/.<bin>/data.db` e as credenciais,
+cifradas, na tabela `credentials`. Só a chave mestra fica fora, em
+`master.key` ou na variável `<BIN>_MASTER_KEY`. O `termfy.toml` da raiz do
+projeto descreve o binário no build e continua em TOML.
+
 ## Leia antes
 
 - `internal/config/paths.go`, `internal/config/settings.go`,
-  `internal/config/crypto.go` e `internal/config/credentials.go`.
+  `internal/config/crypto.go`, `internal/config/credentials.go` e
+  `internal/sdkbridge/bridge.go`.
+- `docs/configuration.md`.
 
 ## Regras
 
 1. O schema de settings é `settingsSchema`, em `internal/config/settings.go`,
-   exposto por `config.SettingsSchema()`.
+   exposto por `config.SettingsSchema()`. Uma key que está no schema aparece
+   sozinha em `config schema`, na TUI, na API e no painel web.
 2. A leitura de credencial é `config.GetCredential(name)`, que retorna
    `*app.Error` com `app.ExitCredentials` (código 4) quando o valor não
    existe.
+3. Só keys alteradas têm linha no banco. Grave com `config.WriteSetting(key, value)`,
+   uma key por vez: ler tudo e regravar tudo apaga o que outro processo mudou
+   no meio.
+4. Não escreva SQL sobre `settings`, `credentials`, `auth_keys` e
+   `vault_meta`. As funções de `internal/config` cuidam da chave mestra, da
+   transação e dos padrões.
+5. O `serve` em execução percebe a mudança feita pela CLI. Leia o setting na
+   hora de usar; não guarde uma cópia em variável global.
 
 ## Passos para uma chave de configuração
 
@@ -76,8 +99,8 @@ func readTimeoutMs() int64 {
 }
 ```
 
-`config.ReadSettings()` migra `settings.json` legado para `settings.toml`
-automaticamente e mescla o arquivo com `DefaultSettings()`.
+`config.ReadSettings()` mescla as linhas do banco com `DefaultSettings()`.
+Sem `data.db`, devolve os padrões e não cria nada.
 
 ## Passos para consumir uma credencial
 
@@ -92,14 +115,15 @@ Complementa a seção de mesmo nome de `../security-model.md`:
 
 - Nunca use `fmt.Println(value)` nem `log.Println(value)`, mesmo em debug.
 - Use `config.Mask(value)` para qualquer exibição sem `--reveal`.
-- `credentials_status` expõe `config.VaultStatus()`; em falha de leitura,
-  `VaultStatus()` devolve `Names` vazio sem expor segredos.
+- `credentials_status` expõe `config.VaultStatus()`, só com nomes e contagem.
+- O nome da credencial fica legível no banco. Não coloque nele um dado que
+  deva ficar oculto.
 
 ## Compatibilidade
 
-Starter kit Go a partir da v0.1.0 (`settings.toml` como formato principal,
-migração de `settings.json` legado, tema `terminal` em `tui.theme`, specs em
-Markdown puro e sem command `spec`). Caminhos citados:
+Starter kit Go (`termfy-starter-kit-go`), com `internal/sdkbridge/bridge.go`
+conectando `internal/config` ao `promovaweb/go-sdk`. Caminhos citados:
 `internal/config/paths.go`, `internal/config/settings.go`,
 `internal/config/crypto.go`, `internal/config/credentials.go`,
-`internal/config/config_test.go` e `docs/configuration.md`.
+`internal/config/config_test.go`, `internal/sdkbridge/bridge.go` e
+`docs/configuration.md`.

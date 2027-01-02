@@ -2,6 +2,19 @@
 
 Formato baseado em Keep a Changelog. Versões seguem SemVer.
 
+## [0.22.0] - 2027-01-01
+
+### Alterado
+
+- **100% focado em Go + Promovaweb Go SDK:** removidas todas as referências ao kit em Bun (`termfy-starter-kit-bun` e `skills/*/references/bun/`). Os guias em Go de `termfy-api`, `termfy-mcp`, `termfy-config`, `termfy-cli`, `termfy-tui` e `termfy-web` passam a priorizar `github.com/promovaweb/go-sdk` e `internal/sdkbridge` do `termfy-starter-kit-go`.
+- As skills tratam o binário como um sistema com banco: ao criar endpoint,
+  command, tool ou opção, o agente pergunta o que precisa ser guardado e usa
+  `data.db`, que já vem pronto no kit em Go.
+- Os guias em Go da `termfy-web`, `termfy-database` e `termfy-test` cobrem as
+  abas de Settings, o backup, a limpeza diária, o registro de chamadas e o
+  cliente do Cloudflare R2.
+- O guia do usuário apresenta banco, backup, Logs e Files.
+
 ## [0.21.3] - 2026-12-31
 
 ### Alterado

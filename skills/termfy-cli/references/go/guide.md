@@ -3,6 +3,10 @@
 Complementa o `SKILL.md` e as referências da skill com os caminhos, as APIs
 e os comandos do `termfy-starter-kit-go`. As seções seguem a ordem da skill.
 
+O motor de comandos, saída JSON, OpenCLI, `--skill` e códigos de saída também
+está publicado como módulo reutilizável em `github.com/promovaweb/go-sdk/cli`
+para projetos que compartilham a mesma base fora do starter kit.
+
 ## Leia antes
 
 - `internal/cli/registry.go` (tipos) e `internal/cli/commands/config.go`

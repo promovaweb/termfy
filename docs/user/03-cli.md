@@ -2,39 +2,43 @@
 
 ## Registro declarativo
 
-Cada comando é um objeto `Command` em `src/cli/commands/<name>.ts`:
+Cada comando é uma definição `cli.Command` em `internal/cli/commands/<name>.go`:
 
-```ts
-import type { Command } from "../registry.ts";
-import { ExitCode } from "../../app/exit-codes.ts";
+```go
+package commands
 
-export function createOrdersCommand(listOrders: Command): Command {
-  return {
-    name: "orders",
-    description: "Query shop orders.",
-    subcommands: [listOrders],
-    exitCodes: [ExitCode.CREDENTIALS, ExitCode.NETWORK_OR_API],
-  };
+import (
+    "github.com/promovaweb/termfy-starter-kit-go/internal/app"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/cli"
+)
+
+func OrdersCommand(listOrders cli.Command) cli.Command {
+    return cli.Command{
+        Name:        "orders",
+        Description: "Query shop orders.",
+        Subcommands: []cli.Command{listOrders},
+        ExitCodes:   []app.ExitCode{app.ExitCredentials, app.ExitNetworkOrAPI},
+    }
 }
 ```
 
-O registro reúne a definição do comando e a função `run`, que executa seu
+O registro reúne a definição do comando e a função `Run`, que executa seu
 comportamento. A definição inclui os nomes e argumentos aceitos, as opções
 e os subcomandos. Ela também documenta exemplos e códigos de saída para os
 consumidores abaixo:
 
 | Consumidor | Arquivo | Saída |
 | --- | --- | --- |
-| parser | `src/cli/parser.ts` | argumentos e opções validados |
-| ajuda | `src/cli/help.ts` | `--help` da raiz e de cada comando |
-| OpenCLI | `src/cli/opencli.ts` | `--opencli` e `docs/opencli.json` |
-| completion | `src/cli/completion.ts` | scripts de autocompletar |
-| documentação | `src/skill/index.ts` | referência gerada no `--skill cli` |
+| parser | `internal/cli/parser.go` | argumentos e opções validados |
+| ajuda | `internal/cli/help.go` | `--help` da raiz e de cada comando |
+| OpenCLI | `internal/cli/opencli.go` | `--opencli` e `docs/opencli.json` |
+| completion | `internal/cli/completion.go` | scripts de autocompletar |
+| documentação | `internal/skill/skill.go` | referência gerada no `--skill cli` |
 
-`OptionDefinition.default` é metadado para documentação; aplique o padrão
-em `run`, pois o parser não o preenche em `ctx.options`.
+`OptionDefinition.Default` é metadado para documentação; aplique o padrão
+em `Run`, pois o parser não o preenche em `ctx.Options`.
 
-`OptionDefinition` exige `description` no tipo TypeScript. O parser
+Cada `OptionDefinition` declara `Description` na struct Go. O parser
 resolve opções pelo nome e pelos aliases; não testa a presença da descrição.
 
 ## Argumentos e opções
@@ -48,44 +52,58 @@ resolve opções pelo nome e pelos aliases; não testa a presença da descriçã
 - Valores fora da lista `values`, argumentos obrigatórios ausentes e opções
   desconhecidas encerram com código 2 e uma mensagem que aponta o `--help`.
 
-## O contrato de `run`
+## O contrato de `Run`
 
-```ts
-import type { Command } from "../registry.ts";
-import { table } from "../format.ts";
-import { getCredential } from "../../config/credentials.ts";
-import { ExitCode } from "../../app/exit-codes.ts";
-import { manifest } from "../../app/manifest.ts";
+```go
+package commands
 
-type Order = { id: string; status: string };
-type FetchOrders = (token: string) => Promise<Order[]>;
+import (
+    "github.com/promovaweb/termfy-starter-kit-go/internal/app"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/cli"
+    "github.com/promovaweb/termfy-starter-kit-go/internal/config"
+)
 
-export function createListOrders(fetchOrders: FetchOrders): Command {
-  return {
-    name: "list",
-    description: "List shop orders.",
-    exitCodes: [ExitCode.CREDENTIALS, ExitCode.NETWORK_OR_API],
-    examples: [`${manifest.bin} orders list`],
-    run: async () => {
-      const token = getCredential("shop.token");
-      const orders = await fetchOrders(token);
-      return {
-        data: { count: orders.length, orders },
-        text: () => table(orders.map((order) => [order.id, order.status])),
-      };
-    },
-  };
+type Order struct {
+    ID     string `json:"id"`
+    Status string `json:"status"`
+}
+
+func ListOrdersCommand(fetchOrders func(token string) ([]Order, error)) cli.Command {
+    return cli.Command{
+        Name:        "list",
+        Description: "List shop orders.",
+        ExitCodes:   []app.ExitCode{app.ExitCredentials, app.ExitNetworkOrAPI},
+        Examples:    []string{app.Manifest().Bin + " orders list"},
+        Run: func(ctx cli.Context) (cli.Result, error) {
+            token, err := config.GetCredential("shop.token")
+            if err != nil {
+                return cli.Result{}, err
+            }
+            orders, err := fetchOrders(token)
+            if err != nil {
+                return cli.Result{}, err
+            }
+            rows := make([][2]string, len(orders))
+            for i, o := range orders {
+                rows[i] = [2]string{o.ID, o.Status}
+            }
+            return cli.Result{
+                Data: map[string]any{"count": len(orders), "orders": orders},
+                Text: cli.Table(rows),
+            }, nil
+        },
+    }
 }
 ```
 
-Os exemplos usam imports relativos a `src/cli/commands/`. Ao reuni-los
-em `src/cli/commands/orders.ts`, mantenha cada import uma só vez. Implemente
-`fetchOrders` no projeto, lançando `error.network()` quando a API falhar.
-Depois, registre `createOrdersCommand(createListOrders(fetchOrders))`.
+Reúna os commands em `internal/cli/commands/orders.go`, implemente
+`fetchOrders` retornando `app.ErrNetwork(...)` quando a API falhar e
+registre `OrdersCommand(ListOrdersCommand(fetchOrders))` em
+`internal/cli/commands/root.go`.
 
-`data` contém o resultado usado em `--json` e `text` formata esse resultado
+`Data` contém o resultado usado em `--json` e `Text` formata esse resultado
 para você ler no terminal. A camada de entrada escolhe o formato da saída.
-O comando devolve o resultado e lança `AppError` quando algo previsto falha,
+O comando devolve o resultado ou um `*app.Error` quando algo previsto falha,
 deixando a montagem do JSON e o encerramento do processo para essa camada.
 
 ## Saída em texto e em JSON
@@ -126,8 +144,8 @@ prioridade sobre essa key.
 | 9 | `MCP` | servidor MCP falhou ou perdeu o transporte |
 | 130 | `INTERRUPTED` | cancelado pelo usuário |
 
-A fonte é `src/app/exit-codes.ts`. Uma família nova entra lá e em
-`src/app/errors.ts`, com um atalho `error.<family>()`. Números não se
+A fonte é `internal/app/exitcodes.go`. Uma família nova entra lá e em
+`internal/app/errors.go`, com um construtor `app.Err<Family>(...)`. Números não se
 reutilizam.
 
 ## Commands de apoio
@@ -152,19 +170,19 @@ agentes que já conhecem o método e querem economizar a janela de contexto do m
 
 A OpenCLI Specification descreve a interface de um CLI em JSON para que
 você e seus scripts saibam invocá-lo sem ler o código. `mycli --opencli`
-gera o documento a partir do registro; `bun run opencli` grava
-`docs/opencli.json`; `bun run opencli:check` falha quando o arquivo diverge
+gera o documento a partir do registro; `make opencli` grava
+`docs/opencli.json`; `make opencli-check` falha quando o arquivo diverge
 do registro. Um agente pode preferir esse JSON ao `--help`: nomes, aliases,
 valores aceitos e códigos de saída vêm sem formatação para interpretar.
 
 ## Adicionar um comando
 
-1. Copie `template/command/example.ts` para `src/cli/commands/<name>.ts`.
-2. Preencha a definição e implemente `run`.
-3. Registre em `src/cli/commands.ts`.
-4. Escreva o teste em `tests/cli.test.ts`, que roda o binário em subprocesso
+1. Copie `template/command/example.go` para `internal/cli/commands/<name>.go`.
+2. Preencha a definição e implemente `Run`.
+3. Registre em `internal/cli/commands/root.go`.
+4. Escreva o teste em `internal/cli/commands/`, que roda o binário em subprocesso
    e confere stdout, stderr e código de saída.
-5. Rode `bun run opencli` e `bun run validate`.
+5. Rode `make opencli` e `make validate`.
 6. Se o comando trouxer conceito novo, escreva um parágrafo em `docs/cli.md`.
 
 A skill `termfy-cli` percorre esses passos com o agente.

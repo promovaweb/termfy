@@ -1,7 +1,8 @@
 # Repositórios
 
-Um repositório reúne o SQL de uma tabela. Commands, tools MCP e screens
-chamam as mesmas funções, então os quatro modos leem e gravam do mesmo jeito.
+Um repositório reúne o SQL de uma tabela. Commands, tools MCP, rotas da API,
+páginas e screens chamam as mesmas funções, então todos leem e gravam do
+mesmo jeito.
 O código de exemplo de cada linguagem está em `references/<stack>/guide.md`,
 seção "Repositórios".
 
@@ -30,14 +31,19 @@ SELECT id, external_id, total_cents, created_at FROM orders ORDER BY created_at 
 
 ## Uso nos modos
 
-Command: abra o banco na execução, chame a função do repositório, devolva
-`data` com `count` e `orders` e o texto formatado, e feche o banco ao fim,
-mesmo em erro.
+A forma de obter o banco aberto está no guide da linguagem. Quando o
+kit mantém uma conexão por processo, ninguém a fecha. Quando não mantém, cada
+operação abre o banco e o fecha ao fim, mesmo em erro.
+
+Command: chame a função do repositório e devolva `data` com `count` e
+`orders` e o texto formatado.
+
+Rota da API: valide a entrada, chame a mesma função e devolva os mesmos
+campos do `--json`. Listagem tem limite e cursor desde a primeira versão.
 
 Tool MCP: mesma chamada, com o resultado em `structuredContent` e
-`isError: true` para erro de aplicação esperado. Screen da TUI: abra o banco
-ao carregar os dados da aba e feche ao terminar a leitura; não mantenha a
-conexão aberta entre renders.
+`isError: true` para erro de aplicação esperado. Screen da TUI e página do painel:
+carregue os dados ao abrir a aba, nunca durante o desenho.
 
 ## Testes
 

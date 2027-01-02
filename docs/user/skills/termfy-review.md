@@ -48,22 +48,23 @@ Para revisar antes de um merge:
    os arquivos novos, porque `git diff` não mostra o conteúdo deles.
 2. Lê a spec inteira e confere a linha `Status:` com
    `rg -n '^Status:|^- \[[xX ]\]' specs/0002-*.md`.
-3. Roda `bun run typecheck` e `bun test`. Para cada item `[x]` de Tasks e
-   Tests, localiza um teste que exercita a entrega. Procura testes
-   desligados com `rg -n '\b(test|it|describe)\.(skip|todo|only)|expect\(' tests`.
+3. Roda `make fmt`, `make vet`, `make test` e `make test-template`. Para
+   cada item `[x]` de Tasks e Tests, localiza um teste que exercita a
+   entrega. Procura testes desligados com
+   `rg -n 't\.Skip\(' internal tools template`.
 4. Confronta Behavior e Design com o código: saídas em texto e em `--json`,
    mensagens de erro, exit codes, teclas, tools, arquivos criados e funções
    compartilhadas entre CLI, MCP e TUI.
 5. Faz a conferência manual do `CLISPEC.md`. As buscas
-   `rg -n 'name: "' src/cli/commands.ts src/cli/commands`,
-   `rg -n 'registerTool|registerResource|registerPrompt' src/mcp`,
-   `rg -no 'getCredential\("[^"]+"\)' src` e
-   `rg -n 'CREATE TABLE|ALTER TABLE' src` listam o lado do código. A skill
-   compara cada nome com as tabelas de Surface e com `### Storage`.
+   `rg -n 'Name:\s*"' internal/cli/commands`,
+   `rg -n 'name:\s*"|AddTool|AddResource|AddPrompt' internal/mcpserver`,
+   `rg -no 'GetCredential\("[^"]+"\)' internal` e
+   `rg -n 'CREATE TABLE|ALTER TABLE' internal` listam o lado do código. A
+   skill compara cada nome com as tabelas de Surface e com `### Storage`.
 6. Verifica descriptions de commands, options e arguments, roda
-   `bun run opencli:check` e `bun run docs:check`, segue cada
-   `getCredential` até os consumidores, procura `console.log` alcançado pelo
-   MCP e cores literais fora de `src/tui/theme.ts`.
+   `make opencli-check` e `make docs-check`, segue cada `GetCredential` até
+   os consumidores, procura `fmt.Print` ou `os.Stdout` alcançados pelo MCP
+   e cores literais fora de `internal/tui/theme.go`.
 7. Classifica os achados pela tabela de gravidade e propõe a menor correção
    suficiente, sem executá-la.
 8. Roda `git status --short` de novo e relata qualquer arquivo que os
@@ -75,16 +76,17 @@ A revisão da spec 0002 do `mycli` termina com este relatório. Os achados
 são ilustrativos e mostram o formato, com uma linha por achado:
 
 ```text
-1. [P1] src/mcp/tools/orders.ts:31 | Um console.log no callback de orders_list escreve em stdout e quebra a conversa JSON-RPC. | Remover o log ou enviar o diagnóstico, sem segredo, para stderr.
-2. [P2] src/cli/commands/orders.ts:18 | A option --status não tem description; o --help e o opencli.json saem incompletos. | Acrescentar a description e rodar bun run opencli.
+1. [P1] internal/mcpserver/tools_orders.go:31 | Um fmt.Println no handler de orders_list escreve em stdout e quebra a conversa JSON-RPC. | Remover o log ou enviar o diagnóstico, sem segredo, para os.Stderr.
+2. [P2] internal/cli/commands/orders.go:18 | A option --status não tem Description; o --help e o opencli.json saem incompletos. | Acrescentar a Description e rodar make opencli.
 3. [P2] specs/0002-orders.md:41 | O item "orders list --json sem shop.token sai com 4" está [x], mas nenhum teste confere o exit code. | Desmarcar o item ou pedir o teste à termfy-test.
-4. [P3] src/tui/screens/orders.ts:22 | Cor literal "#ff5555" fora de src/tui/theme.ts. | Trocar por uma cor do tema.
+4. [P3] internal/tui/screens/orders.go:22 | Cor literal "#ff5555" fora de internal/tui/theme.go. | Trocar por uma cor do tema.
 
 Verificações
-- bun run typecheck: exit 0
-- bun test: 48 pass, 0 fail
-- bun run opencli:check: exit 1 (ver achado 2)
-- bun run docs:check: exit 0
+- make fmt: exit 0
+- make vet: exit 0
+- make test: pass, 0 fail
+- make opencli-check: exit 1 (ver achado 2)
+- make docs-check: exit 0
 - Conferência manual: Surface da spec bate com o registry; shop.token aparece em Credentials.
 
 Spec 0002: não pode fechar. Itens pendentes: achados 1 a 3.
@@ -95,8 +97,8 @@ mas um `[x]` precisa de teste verde que exercite aquela entrega.
 
 ## Regras que a skill segue
 
-- **Revisão não edita.** Sem build, commit, instalação ou `bun run opencli`.
-  Ela também não roda `bun run validate`, porque ele inclui build.
+- **Revisão não edita.** Sem build, commit, instalação ou `make opencli`.
+  Ela também não roda `make validate`, porque ele inclui build.
   Assim o repositório chega ao fim da revisão como estava no começo.
 - **Behavior e Design são a régua.** Desvio sem registro em `## Notes` da
   spec é achado. Preferência pessoal de estilo não é defeito.
